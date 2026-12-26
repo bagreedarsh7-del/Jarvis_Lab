@@ -1,9 +1,10 @@
 <!DOCTYPE html>
+<!-- Copyright 2026 Darsh Bagree. All rights reserved. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>JARVIS // OMNI-INVESTIGATOR LAB 7.5 V SUPERNOVA — made by-Darsh Bagree</title>
+<title>JARVIS // OMNI-INVESTIGATOR LAB v 7.5 V SUPERNOVA — made by-Darsh Bagree</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050a14'/%3E%3Cpolygon points='32,6 55,19 55,45 32,58 9,45 9,19' fill='%230b1c36' stroke='%2300e5ff' stroke-width='3.5'/%3E%3Cpolygon points='32,16 46,24 46,40 32,48 18,40 18,24' fill='none' stroke='%23a78bfa' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='6.5' fill='%2300e5ff'/%3E%3C/svg%3E" />
 <style>
   :root{--bg:#050a14;--panel:#0d172a;--panel2:#111f38;--border:#1e3a5f;--cyan:#00e5ff;--cyan-dim:#00e5ff22;--amber:#ffb020;--amber-dim:#ffb02022;--green:#10b981;--green-dim:#10b98122;--red:#ff4d6d;--red-dim:#ff4d6d22;--purple:#a78bfa;--purple-dim:#a78bfa24;--text:#e2eeff;--muted:#8aa4c8;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
@@ -30,9 +31,10 @@
   .brand-emblem:hover{transform:rotate(30deg) scale(1.08)}
   .brand h1{font-size:15.5px;letter-spacing:1.3px;color:var(--cyan);font-family:var(--mono)}
   .ver-badge{font-size:11px;color:#f3e8ff;border:1px solid #a78bfa99;background:linear-gradient(90deg,#2e1065,#0e2a47);padding:2px 9px;border-radius:99px;font-family:var(--mono);font-weight:700}
-  .creator-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:400;text-transform:none;letter-spacing:.2px;background:#0b1830;border:1px solid #00e5ff66;color:#d6f5ff}
-  .creator-tag:hover{border-color:#a78bfa;color:#fff;box-shadow:0 0 12px #a78bfa44}
-  .creator-footer{margin-top:24px;padding:14px 18px;border-radius:14px;background:linear-gradient(135deg,#091428 0%,#120f2c 100%);border:1px solid #1e3a5f;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .creator-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:99px;font-size:13px;font-weight:800;text-transform:none;letter-spacing:.35px;background:linear-gradient(135deg,#00e5ff33,#a78bfa44);border:1.5px solid #00e5ff;color:#ffffff;box-shadow:0 0 16px #00e5ff55;text-shadow:0 0 8px #00e5ff88}
+  .creator-tag:hover{background:linear-gradient(135deg,#00e5ff55,#a78bfa66);border-color:#ffffff;color:#ffffff;box-shadow:0 0 22px #00e5ff88;transform:translateY(-1px)}
+  .copyright-bold{font-size:13px;font-weight:800;color:#ffffff;letter-spacing:.3px;text-shadow:0 0 10px #00e5ff66}
+  .creator-footer{margin-top:24px;padding:15px 20px;border-radius:14px;background:linear-gradient(135deg,#091428 0%,#141136 100%);border:1.5px solid #00e5ff88;box-shadow:0 0 22px #00e5ff1c;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
   @keyframes corePulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.82}}
   .core-pulse{transform-origin:center;animation:corePulse 2.4s ease-in-out infinite}
   .tabs{display:flex;gap:8px;flex-wrap:wrap}
@@ -142,8 +144,8 @@
       <circle class="core-pulse" cx="32" cy="32" r="6.5" fill="#00e5ff"/>
     </svg>
     <h1>JARVIS // OMNI-INVESTIGATOR LAB</h1>
-    <span class="ver-badge">7.5 V SUPERNOVA</span>
-    <button class="creator-tag" onclick="openArchitectModal()" title="Official Creator">made by-Darsh Bagree</button>
+    <span class="ver-badge">v 7.5 V SUPERNOVA</span>
+    <button class="creator-tag" onclick="openArchitectModal()" title="Official Creator">✦ made by-Darsh Bagree</button>
   </div>
   <nav class="tabs">
     <button class="tab-btn active" id="tabBtnRobotics" onclick="switchTab('robotics')">1. ROBOTICS BUILD X-RAY</button>
@@ -202,10 +204,10 @@
       <div class="cap-matrix" id="capabilityMatrix"></div>
     </div>
 
-    <!-- 7.5 V SUPERNOVA: TOPIC & INTEREST MISSION ARCHITECT -->
+    <!-- v 7.5 V SUPERNOVA: TOPIC & INTEREST MISSION ARCHITECT -->
     <div class="card topic-card">
       <div class="card-title" style="color:var(--purple);border-bottom-color:#3b2668;">
-        <span>🌌 7.5 V SUPERNOVA — TOPIC &amp; INTEREST MISSION ARCHITECT (MULTI-SENSOR CODE STITCHER)</span>
+        <span>🌌 v 7.5 V SUPERNOVA — TOPIC &amp; INTEREST MISSION ARCHITECT (MULTI-SENSOR CODE STITCHER)</span>
         <span class="pill purple" id="topicStatusPill">Type Any Interest → Real Multi-Sensor Code</span>
       </div>
       <div class="topic-input-row">
@@ -371,16 +373,17 @@
     </div>
   </section>
 
-  <!-- CREATOR SIGNATURE FOOTER -->
+  <!-- BOLD CREATOR & COPYRIGHT FOOTER -->
   <footer class="creator-footer">
-    <div style="display:flex;align-items:center;gap:10px;">
-      <svg class="brand-emblem" style="width:24px;height:24px;" viewBox="0 0 64 64" onclick="openArchitectModal()">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <svg class="brand-emblem" style="width:26px;height:26px;" viewBox="0 0 64 64" onclick="openArchitectModal()">
         <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0b1c36" stroke="#00e5ff" stroke-width="3.5"/>
         <circle cx="32" cy="32" r="7" fill="#a78bfa"/>
       </svg>
-      <span style="font-size:12px;color:var(--muted);">JARVIS // OMNI-INVESTIGATOR LAB • 7.5 V SUPERNOVA</span>
+      <span class="copyright-bold">&copy; 2026 Darsh Bagree. All rights reserved.</span>
+      <span style="font-size:12px;color:var(--muted);font-family:var(--mono);">JARVIS // OMNI-INVESTIGATOR LAB • v 7.5 V SUPERNOVA</span>
     </div>
-    <button class="creator-tag" onclick="openArchitectModal()">made by-Darsh Bagree</button>
+    <button class="creator-tag" onclick="openArchitectModal()">✦ made by-Darsh Bagree</button>
   </footer>
 </main>
 
@@ -447,8 +450,9 @@
     </svg>
     <div style="font-family:var(--mono);font-size:11px;color:var(--purple);letter-spacing:1.2px;margin-bottom:4px;">OFFICIAL LAB ARCHITECT SEAL</div>
     <h2 style="color:var(--cyan);font-size:18px;font-family:var(--mono);margin-bottom:6px;">JARVIS // OMNI-INVESTIGATOR LAB</h2>
-    <div style="margin-bottom:12px;"><span class="ver-badge">7.5 V SUPERNOVA</span></div>
-    <p style="font-size:13.5px;font-weight:400;color:#e2eeff;margin-bottom:14px;">made by-Darsh Bagree</p>
+    <div style="margin-bottom:12px;"><span class="ver-badge">v 7.5 V SUPERNOVA</span></div>
+    <p class="copyright-bold" style="margin-bottom:6px;">✦ made by-Darsh Bagree</p>
+    <p style="font-size:12px;font-weight:700;color:#bfefff;margin-bottom:14px;">&copy; 2026 Darsh Bagree. All rights reserved.</p>
     <div id="archStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;"></div>
     <button class="primary sm" onclick="closeModal('architectModal')">Close Seal</button>
   </div>
@@ -645,7 +649,7 @@ function stitchMultiSensorFirmware(topic,title,parts,lcdMode,dbg){
   const bp=getBoardProfile(),has=id=>selectedKit.has(id);
   if(has("rpi5")||has("jetson")){
     const activeNames=parts.filter(p=>p.cat!=="Board").map(p=>p.name);
-    return {code:`# JARVIS 7.5 V SUPERNOVA (made by-Darsh Bagree) — EDGE AI MISSION\n# Topic: ${topic} | Build: ${title}\n# Active Hardware: ${activeNames.join(", ")||"Single-Board Computer"}\nimport time\nclass SupernovaEdgeNode:\n    def __init__(self):\n        self.x, self.p = 40.0, 10.0\n        self.sensors = ${JSON.stringify(activeNames)}\n    def kalman(self, z):\n        self.p += 0.6; k = self.p / (self.p + 4.5); self.x += k*(z - self.x); self.p *= (1-k); return self.x\n    def run_cycle(self, sample):\n        val = self.kalman(sample)\n        alert = val < 25.0\n        print(f"[${topic}] Kalman={val:.1f} | Modules={len(self.sensors)} | {'ALERT_ACTUATORS' if alert else 'NOMINAL'}")\nnode = SupernovaEdgeNode()\nfor s in [55, 42, 31, 21, 15]:\n    node.run_cycle(s)\n    time.sleep(0.4)`,libs:"Python 3 + Hardware SDKs"};
+    return {code:`# JARVIS v 7.5 V SUPERNOVA (made by-Darsh Bagree | © 2026) — EDGE AI MISSION\n# Topic: ${topic} | Build: ${title}\n# Active Hardware: ${activeNames.join(", ")||"Single-Board Computer"}\nimport time\nclass SupernovaEdgeNode:\n    def __init__(self):\n        self.x, self.p = 40.0, 10.0\n        self.sensors = ${JSON.stringify(activeNames)}\n    def kalman(self, z):\n        self.p += 0.6; k = self.p / (self.p + 4.5); self.x += k*(z - self.x); self.p *= (1-k); return self.x\n    def run_cycle(self, sample):\n        val = self.kalman(sample)\n        alert = val < 25.0\n        print(f"[${topic}] Kalman={val:.1f} | Modules={len(self.sensors)} | {'ALERT_ACTUATORS' if alert else 'NOMINAL'}")\nnode = SupernovaEdgeNode()\nfor s in [55, 42, 31, 21, 15]:\n    node.run_cycle(s)\n    time.sleep(0.4)`,libs:"Python 3 + Hardware SDKs"};
   }
 
   const hasLcd=has("lcd1602"),hasOled=has("oled"),hasServo=has("servo")||has("mg996r"),hasUs=has("ultrasonic"),hasDht=has("dht11"),hasMpu=has("mpu6050"),hasSoil=has("soil"),hasMq2=has("mq2"),hasPir=has("pir"),hasIr=has("ir_sensor"),hasLdr=has("ldr"),hasBuzz=has("buzzer"),hasRelay=has("relay"),hasLed=has("led_kit");
@@ -722,7 +726,7 @@ function stitchMultiSensorFirmware(topic,title,parts,lcdMode,dbg){
   }
   if(dbg) loop.push(`  Serial.print(${line1Expr}); Serial.print(" | "); Serial.print(${line2Expr}); Serial.println(alert ? " [ALERT]" : " [OK]");`);
 
-  const code=`// JARVIS 7.5 V SUPERNOVA (made by-Darsh Bagree)\n// Board : ${bp.name} (${bp.logic} Logic)\n// Topic : ${topic} | Build: ${title}\n${[...new Set(inc)].join("\n")}\n\n${decl.join("\n")}\nunsigned long lastTick = 0;\n\nvoid setup() {\n${dbg?`  Serial.begin(115200);\n  Serial.println(F("JARVIS 7.5V: ${banner}"));\n`:""}${setup.join("\n")}\n}\n\nvoid loop() {\n${loop.join("\n")}\n}`;
+  const code=`// JARVIS v 7.5 V SUPERNOVA (made by-Darsh Bagree | © 2026 All rights reserved)\n// Board : ${bp.name} (${bp.logic} Logic)\n// Topic : ${topic} | Build: ${title}\n${[...new Set(inc)].join("\n")}\n\n${decl.join("\n")}\nunsigned long lastTick = 0;\n\nvoid setup() {\n${dbg?`  Serial.begin(115200);\n  Serial.println(F("JARVIS v7.5V: ${banner}"));\n`:""}${setup.join("\n")}\n}\n\nvoid loop() {\n${loop.join("\n")}\n}`;
   return {code,libs:libs.length?[...new Set(libs)].join(" + "):"Built-in Arduino Core Libraries"};
 }
 
@@ -978,7 +982,7 @@ function copyBuildSheet(){
   const p=getActiveProject();if(!p)return;
   const bp=getBoardProfile(),rows=typeof p.wiring==="function"?p.wiring(bp):p.wiring;
   const libs=typeof p.libs==="function"?p.libs(bp):p.libs;
-  const sheet=`JARVIS // OMNI-INVESTIGATOR LAB 7.5 V SUPERNOVA (made by-Darsh Bagree)\nPROJECT: ${p.title}\nDOMAIN: ${p.domain}\nBOARD: ${bp.name} (${bp.logic})\nLIBRARIES: ${libs}\n${p.mech?`MECHANICAL NOTE: ${p.mech}\n`:""}\nPIN-BY-PIN WIRING:\n`+rows.map(r=>`- ${r[0]}: [${r[1]}] -> [${r[2]}] (${r[3]})`).join("\n")+`\n\nCOMMON GROUND RULE: Connect every module GND and any external battery GND to controller GND.`;
+  const sheet=`JARVIS // OMNI-INVESTIGATOR LAB v 7.5 V SUPERNOVA (made by-Darsh Bagree | © 2026 All rights reserved)\nPROJECT: ${p.title}\nDOMAIN: ${p.domain}\nBOARD: ${bp.name} (${bp.logic})\nLIBRARIES: ${libs}\n${p.mech?`MECHANICAL NOTE: ${p.mech}\n`:""}\nPIN-BY-PIN WIRING:\n`+rows.map(r=>`- ${r[0]}: [${r[1]}] -> [${r[2]}] (${r[3]})`).join("\n")+`\n\nCOMMON GROUND RULE: Connect every module GND and any external battery GND to controller GND.`;
   navigator.clipboard.writeText(sheet).then(()=>toast("📄 Build Sheet copied!")).catch(()=>toast("Could not access clipboard."));
 }
 function downloadIno(){const p=getActiveProject(),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([document.getElementById("bpCode").textContent],{type:"text/plain"}));a.download=(p?p.id:"jarvis")+"."+(p?.ext||"ino");a.click();toast("Saved "+a.download);}

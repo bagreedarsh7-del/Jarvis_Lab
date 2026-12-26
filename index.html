@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>JARVIS // OMNI-INVESTIGATOR LAB v7.4 SUPERNOVA</title>
+<title>JARVIS // OMNI-INVESTIGATOR LAB 7.5 V SUPERNOVA — made by-Darsh Bagree</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050a14'/%3E%3Cpolygon points='32,6 55,19 55,45 32,58 9,45 9,19' fill='%230b1c36' stroke='%2300e5ff' stroke-width='3.5'/%3E%3Cpolygon points='32,16 46,24 46,40 32,48 18,40 18,24' fill='none' stroke='%23a78bfa' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='6.5' fill='%2300e5ff'/%3E%3C/svg%3E" />
 <style>
   :root{--bg:#050a14;--panel:#0d172a;--panel2:#111f38;--border:#1e3a5f;--cyan:#00e5ff;--cyan-dim:#00e5ff22;--amber:#ffb020;--amber-dim:#ffb02022;--green:#10b981;--green-dim:#10b98122;--red:#ff4d6d;--red-dim:#ff4d6d22;--purple:#a78bfa;--purple-dim:#a78bfa24;--text:#e2eeff;--muted:#8aa4c8;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -23,22 +24,28 @@
   button.purple:hover{background:var(--purple);color:#120624}
   button.danger{background:var(--red-dim);border-color:var(--red);color:var(--red)}
   button.sm{padding:4px 9px;font-size:12px}
-  .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px 20px;background:#060d1be8;border-bottom:1px solid var(--border)}
-  .brand{display:flex;align-items:center;gap:10px}
-  .pulse-dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
-  .brand h1{font-size:16px;letter-spacing:1.4px;color:var(--cyan);font-family:var(--mono)}
-  .brand span{font-size:11px;color:#f3e8ff;border:1px solid #a78bfa99;background:linear-gradient(90deg,#2e1065,#0e2a47);padding:2px 9px;border-radius:99px;font-family:var(--mono);font-weight:700}
+  .topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:11px 20px;background:#060d1be8;border-bottom:1px solid var(--border)}
+  .brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .brand-emblem{width:30px;height:30px;flex-shrink:0;filter:drop-shadow(0 0 8px #00e5ff88);cursor:pointer;transition:transform .2s}
+  .brand-emblem:hover{transform:rotate(30deg) scale(1.08)}
+  .brand h1{font-size:15.5px;letter-spacing:1.3px;color:var(--cyan);font-family:var(--mono)}
+  .ver-badge{font-size:11px;color:#f3e8ff;border:1px solid #a78bfa99;background:linear-gradient(90deg,#2e1065,#0e2a47);padding:2px 9px;border-radius:99px;font-family:var(--mono);font-weight:700}
+  .creator-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:400;text-transform:none;letter-spacing:.2px;background:#0b1830;border:1px solid #00e5ff66;color:#d6f5ff}
+  .creator-tag:hover{border-color:#a78bfa;color:#fff;box-shadow:0 0 12px #a78bfa44}
+  .creator-footer{margin-top:24px;padding:14px 18px;border-radius:14px;background:linear-gradient(135deg,#091428 0%,#120f2c 100%);border:1px solid #1e3a5f;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  @keyframes corePulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.82}}
+  .core-pulse{transform-origin:center;animation:corePulse 2.4s ease-in-out infinite}
   .tabs{display:flex;gap:8px;flex-wrap:wrap}
   .tab-btn{padding:8px 16px;border-radius:9px;background:var(--panel);border:1px solid var(--border);color:var(--muted);font-weight:700;letter-spacing:.4px}
   .tab-btn.active{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 14px #00e5ff22}
-  .hud-meta{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .hud-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
   .pill{background:var(--panel);border:1px solid var(--border);padding:4px 10px;border-radius:99px;font-size:12px}
   .pill.cyan{border-color:var(--cyan);color:var(--cyan)}.pill.green{border-color:var(--green);color:var(--green)}.pill.amber{border-color:var(--amber);color:var(--amber)}.pill.purple{border-color:var(--purple);color:var(--purple)}
-  .container{max-width:1440px;margin:0 auto;padding:18px 20px 60px}
+  .container{max-width:1440px;margin:0 auto;padding:18px 20px 50px}
   .view{display:none}.view.active{display:block}
   .card{background:linear-gradient(180deg,var(--panel) 0%,#091224 100%);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 6px 24px #00000044}
   .card-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;text-transform:uppercase;letter-spacing:1.1px;color:var(--cyan);font-family:var(--mono);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #1a3050}
-  .grid-2{display:grid;grid-template-columns:1.35fr .65fr;gap:16px}
+  .grid-2{display:grid;grid-template-columns:1.35fr .65fr;gap:16px;align-items:start}
   .grid-speech{display:grid;grid-template-columns:1.35fr .85fr .8fr;gap:16px;align-items:start}
   @media(max-width:1080px){.grid-2,.grid-speech{grid-template-columns:1fr}}
   .std-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
@@ -129,9 +136,14 @@
 
 <header class="topbar">
   <div class="brand">
-    <div class="pulse-dot"></div>
+    <svg class="brand-emblem" viewBox="0 0 64 64" onclick="openArchitectModal()" title="Official Architect Emblem">
+      <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0b1c36" stroke="#00e5ff" stroke-width="3.2"/>
+      <polygon points="32,14 47,23 47,41 32,50 17,41 17,23" fill="none" stroke="#a78bfa" stroke-width="2.2"/>
+      <circle class="core-pulse" cx="32" cy="32" r="6.5" fill="#00e5ff"/>
+    </svg>
     <h1>JARVIS // OMNI-INVESTIGATOR LAB</h1>
-    <span>v7.4 SUPERNOVA</span>
+    <span class="ver-badge">7.5 V SUPERNOVA</span>
+    <button class="creator-tag" onclick="openArchitectModal()" title="Official Creator">made by-Darsh Bagree</button>
   </div>
   <nav class="tabs">
     <button class="tab-btn active" id="tabBtnRobotics" onclick="switchTab('robotics')">1. ROBOTICS BUILD X-RAY</button>
@@ -183,16 +195,17 @@
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex-shrink:0;">
           <span class="pill amber" id="kitValuePill">Kit Value: ₹0</span>
           <span class="pill cyan" id="kitCountPill">0 Parts</span>
-          <button class="purple sm" onclick="openSynthesizedBlueprint()">⚡ Synthesize Custom Multi-Sensor Build</button>
+          <button class="green sm" onclick="quickScrollSaveModel()">💾 Save Model</button>
+          <button class="purple sm" onclick="openSynthesizedBlueprint()">⚡ Synthesize Custom Build</button>
         </div>
       </div>
       <div class="cap-matrix" id="capabilityMatrix"></div>
     </div>
 
-    <!-- 7.4 SUPERNOVA: TOPIC & INTEREST MISSION ARCHITECT -->
+    <!-- 7.5 V SUPERNOVA: TOPIC & INTEREST MISSION ARCHITECT -->
     <div class="card topic-card">
       <div class="card-title" style="color:var(--purple);border-bottom-color:#3b2668;">
-        <span>🌌 7.4 SUPERNOVA — TOPIC &amp; INTEREST MISSION ARCHITECT (MULTI-SENSOR CODE STITCHER)</span>
+        <span>🌌 7.5 V SUPERNOVA — TOPIC &amp; INTEREST MISSION ARCHITECT (MULTI-SENSOR CODE STITCHER)</span>
         <span class="pill purple" id="topicStatusPill">Type Any Interest → Real Multi-Sensor Code</span>
       </div>
       <div class="topic-input-row">
@@ -227,10 +240,33 @@
         <div class="card-title"><span>READY TO BUILD RIGHT NOW (FULL SPECTRUM)</span><span class="pill green" id="readyCountBadge">0 Ready</span></div>
         <div class="proj-grid" id="readyProjects"></div>
       </div>
-      <div class="card">
-        <div class="card-title"><span>6-AXIS CAPABILITY RADAR</span><span style="font-size:11px;color:var(--muted);">Cyan = Kit | Dashed Amber = Sim</span></div>
-        <div style="display:flex;justify-content:center;" id="radarWrap"></div>
-        <div id="spotlightBox"></div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <!-- SAVED ROBOTICS MODELS (SAVE & LOAD WORKING BUILDS) -->
+        <div class="card" id="savedModelsCard">
+          <div class="card-title">
+            <span>💾 SAVED ROBOTICS MODELS</span>
+            <span class="pill green" id="roboLogCountPill">0 Saved</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+            <input id="roboModelTitle" class="input" type="text" placeholder="Model name (e.g. Working Mars Rover v1)" style="padding:8px 10px;font-size:13px;" onkeydown="if(event.key==='Enter')saveRoboticsModel()" />
+            <div style="display:flex;gap:8px;">
+              <input id="roboModelDate" class="input" type="date" style="padding:7px 10px;font-size:13px;" />
+              <button class="primary sm" onclick="saveRoboticsModel()" style="white-space:nowrap;">💾 Save Model</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-bottom:4px;">
+            <span>SAVED WORKING MODELS (Click Load to restore kit &amp; topic)</span>
+            <button class="sm danger" onclick="clearRoboticsModels()">Clear</button>
+          </div>
+          <div id="roboModelList" style="max-height:230px;overflow-y:auto;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>6-AXIS CAPABILITY RADAR</span><span style="font-size:11px;color:var(--muted);">Cyan = Kit | Dashed Amber = Sim</span></div>
+          <div style="display:flex;justify-content:center;" id="radarWrap"></div>
+          <div id="spotlightBox"></div>
+        </div>
       </div>
     </div>
 
@@ -334,6 +370,18 @@
       </div>
     </div>
   </section>
+
+  <!-- CREATOR SIGNATURE FOOTER -->
+  <footer class="creator-footer">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <svg class="brand-emblem" style="width:24px;height:24px;" viewBox="0 0 64 64" onclick="openArchitectModal()">
+        <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0b1c36" stroke="#00e5ff" stroke-width="3.5"/>
+        <circle cx="32" cy="32" r="7" fill="#a78bfa"/>
+      </svg>
+      <span style="font-size:12px;color:var(--muted);">JARVIS // OMNI-INVESTIGATOR LAB • 7.5 V SUPERNOVA</span>
+    </div>
+    <button class="creator-tag" onclick="openArchitectModal()">made by-Darsh Bagree</button>
+  </footer>
 </main>
 
 <!-- BLUEPRINT MODAL -->
@@ -342,7 +390,8 @@
     <div class="modal-head">
       <div><div id="bpTierBadge" style="margin-bottom:4px;"></div><h2 id="bpTitle" style="color:var(--cyan);font-size:19px;">Project Blueprint</h2><div id="bpSubtitle" style="font-size:12.5px;color:var(--muted);"></div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="green sm" onclick="generatePitchFromProject()">🎙️ Generate Exhibition Pitch</button>
+        <button class="cyan sm" onclick="copyBuildSheet()">📄 Copy Build Sheet</button>
+        <button class="green sm" onclick="generatePitchFromProject()">🎙️ Exhibition Pitch</button>
         <button class="danger sm" onclick="closeModal('blueprintModal')">✕ Close</button>
       </div>
     </div>
@@ -350,7 +399,7 @@
     <div id="bpBoardBanner" class="board-banner"></div>
     <div id="bpMechBanner" class="mech-banner" style="display:none;"></div>
     <h3 style="font-size:13px;color:var(--cyan);font-family:var(--mono);margin:8px 0 4px;">PIN-BY-PIN WIRING &amp; POWER ARCHITECTURE</h3>
-    <div class="power-rule">⚡ <strong>BREADBOARD RAIL &amp; COMMON GROUND RULE:</strong> Run 1 jumper from your board's <strong>5V</strong> (or 3.3V) to the breadboard <strong>(+) red rail</strong> and 1 jumper from <strong>GND</strong> to the <strong>(–) blue rail</strong> so multiple sensors can share power cleanly. Always tie external battery <strong>GND</strong> to controller <strong>GND</strong>.</div>
+    <div class="power-rule">⚡ <strong>BREADBOARD RAIL &amp; COMMON GROUND RULE:</strong> Run 1 jumper from your board's <strong>5V</strong> (or 3.3V) to the breadboard <strong>(+) red rail</strong> and 1 jumper from <strong>GND</strong> to the <strong>(–) blue rail</strong> so multiple sensors share power cleanly. Always tie external battery <strong>GND</strong> to controller <strong>GND</strong>.</div>
     <table class="wire-table"><thead><tr><th>Component</th><th>Component Pins (Power + Signal)</th><th>Controller Pins</th><th>Engineering Note</th></tr></thead><tbody id="bpWiring"></tbody></table>
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:12px 0 8px;">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -385,6 +434,23 @@
       </div>
       <div id="solverResult"></div>
     </div>
+  </div>
+</div>
+
+<!-- OFFICIAL ARCHITECT MODAL -->
+<div class="modal-backdrop" id="architectModal">
+  <div class="modal" style="max-width:460px;text-align:center;">
+    <svg style="width:74px;height:74px;margin:4px auto 10px;filter:drop-shadow(0 0 14px #00e5ff88);" viewBox="0 0 64 64">
+      <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="#0b1c36" stroke="#00e5ff" stroke-width="3"/>
+      <polygon points="32,14 47,23 47,41 32,50 17,41 17,23" fill="none" stroke="#a78bfa" stroke-width="2.2"/>
+      <circle class="core-pulse" cx="32" cy="32" r="7" fill="#00e5ff"/>
+    </svg>
+    <div style="font-family:var(--mono);font-size:11px;color:var(--purple);letter-spacing:1.2px;margin-bottom:4px;">OFFICIAL LAB ARCHITECT SEAL</div>
+    <h2 style="color:var(--cyan);font-size:18px;font-family:var(--mono);margin-bottom:6px;">JARVIS // OMNI-INVESTIGATOR LAB</h2>
+    <div style="margin-bottom:12px;"><span class="ver-badge">7.5 V SUPERNOVA</span></div>
+    <p style="font-size:13.5px;font-weight:400;color:#e2eeff;margin-bottom:14px;">made by-Darsh Bagree</p>
+    <div id="archStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;"></div>
+    <button class="primary sm" onclick="closeModal('architectModal')">Close Seal</button>
   </div>
 </div>
 
@@ -428,7 +494,7 @@ function switchTab(t){
 }
 const closeModal=id=>document.getElementById(id).classList.remove("open");
 
-const KIT_KEY="jarvis_kit_v74",CUST_KEY="jarvis_custom_parts_v74",DEFAULT_KIT=["zero_pcb","uno","lcd1602","ultrasonic","servo"];
+const KIT_KEY="jarvis_kit_v74",CUST_KEY="jarvis_custom_parts_v74",ROBO_LOG_KEY="jarvis_robotics_models_v75",DEFAULT_KIT=["zero_pcb","uno","lcd1602","ultrasonic","servo"];
 
 const BASE_COMPONENTS=[
   {id:"zero_pcb",name:"Zero PCB (Perfboard)",cat:"Board",std:"PCB & Boards",price:35,caps:{sense:0,motion:0,display:0,compute:5,comms:0,power:15}},
@@ -493,7 +559,70 @@ let selectedKit=new Set(safeGet(KIT_KEY,DEFAULT_KIT));
 let simulatedPartId=null,activeProjectId=null,activeTierFilter="all",customSynthProject=null,activeTopicText="",generatedTopicProjects={};
 function persistKit(){safeSet(KIT_KEY,[...selectedKit]);}
 
-/* ===================== v7.4 BOARD PROFILE ENGINE ===================== */
+function openArchitectModal(){
+  const rm=getRoboticsModels().length,sm=getHistory().length;
+  document.getElementById("archStats").innerHTML=`<div class="stat-box"><div class="val">${selectedKit.size}</div><div class="lbl">Kit Parts</div></div><div class="stat-box"><div class="val">${rm}</div><div class="lbl">Saved Models</div></div><div class="stat-box"><div class="val">${sm}</div><div class="lbl">Saved Drafts</div></div>`;
+  document.getElementById("architectModal").classList.add("open");
+}
+
+/* ===================== SAVED ROBOTICS MODELS ENGINE ===================== */
+const getRoboticsModels=()=>safeGet(ROBO_LOG_KEY,[]);
+function quickScrollSaveModel(){
+  const card=document.getElementById("savedModelsCard");
+  card.scrollIntoView({behavior:"smooth",block:"center"});
+  const inp=document.getElementById("roboModelTitle");
+  if(!inp.value.trim()&&activeTopicText)inp.value=activeTopicText+" Working Model";
+  setTimeout(()=>inp.focus(),280);
+}
+function saveRoboticsModel(){
+  if(!selectedKit.size)return toast("Select at least 1 component before saving!");
+  const title=(document.getElementById("roboModelTitle").value||"").trim()||(activeTopicText?`${activeTopicText} Model`:`Working Model (${selectedKit.size} Parts)`);
+  const date=document.getElementById("roboModelDate").value||new Date().toISOString().slice(0,10);
+  let val=0;selectedKit.forEach(id=>{const c=getComp(id);if(c)val+=c.price;});
+  const log=getRoboticsModels();
+  log.push({id:Date.now(),date,title,kit:[...selectedKit],topic:activeTopicText,board:getBoardProfile().name,value:val});
+  log.sort((a,b)=>a.date.localeCompare(b.date));
+  safeSet(ROBO_LOG_KEY,log);
+  document.getElementById("roboModelTitle").value="";
+  renderRoboticsModels();
+  toast(`💾 Saved model "${title}"!`);
+}
+function loadRoboticsModel(id){
+  const item=getRoboticsModels().find(x=>x.id===id);
+  if(!item)return;
+  selectedKit=new Set((item.kit||[]).filter(k=>Boolean(getComp(k))));
+  persistKit();
+  activeTopicText=item.topic||"";
+  document.getElementById("topicInput").value=activeTopicText;
+  document.getElementById("roboModelTitle").value=item.title;
+  document.getElementById("roboModelDate").value=item.date;
+  renderTopicQuickChips();
+  renderRobotics();
+  if(!activeTopicText){
+    document.getElementById("topicStatusPill").textContent="Type Any Interest → Real Multi-Sensor Code";
+    document.getElementById("topicResultsWrap").innerHTML="";
+  }
+  toast(`Loaded model "${item.title}" (${selectedKit.size} parts)`);
+}
+function deleteRoboticsModel(id){safeSet(ROBO_LOG_KEY,getRoboticsModels().filter(x=>x.id!==id));renderRoboticsModels();toast("Deleted saved model");}
+function clearRoboticsModels(){safeSet(ROBO_LOG_KEY,[]);renderRoboticsModels();toast("Saved models cleared");}
+function renderRoboticsModels(){
+  const log=getRoboticsModels();
+  document.getElementById("roboLogCountPill").textContent=`${log.length} Saved`;
+  document.getElementById("roboModelList").innerHTML=log.length?[...log].reverse().map(m=>`
+    <div class="history-item">
+      <div>
+        <div style="font-weight:700;color:#fff;">${escHtml(m.title)}</div>
+        <div style="color:var(--muted);font-family:var(--mono);font-size:11px;">${m.date} • ${(m.kit||[]).length} parts • ${escHtml(m.board||"MCU")} • ${fmtINR(m.value||0)}${m.topic?` • 🌌 ${escHtml(m.topic)}`:""}</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-shrink:0;">
+        <button class="sm primary" onclick="loadRoboticsModel(${m.id})">Load</button>
+        <button class="sm danger" onclick="deleteRoboticsModel(${m.id})">×</button>
+      </div>
+    </div>`).join(""):`<div style="color:var(--muted);font-size:12px;padding:6px 0;">No saved robotics models yet. Pick your parts and click <strong>💾 Save Model</strong>.</div>`;
+}
+
+/* ===================== BOARD PROFILE ENGINE ===================== */
 function getBoardProfile(){
   if(selectedKit.has("esp32")&&!selectedKit.has("uno")&&!selectedKit.has("nano")&&!selectedKit.has("mega")){
     return {id:"esp32",name:"ESP32 DevKit",logic:"3.3V",v5:"VIN (5V)",i2c:"GPIO 21 (SDA) / GPIO 22 (SCL)",trig:5,echo:18,servo:13,dht:4,buzz:19,relay:26,ir:27,pir:14,soil:34,mq2:35,ldr:32,led:2,adcMax:4095,servoInc:"#include <ESP32Servo.h>",servoLib:"ESP32Servo (by Kevin Harrington)",echoNote:"⚠️ Use 1kΩ+2kΩ resistor divider on ECHO (5V→3.3V)!",banner:"🧠 BOARD PROFILE: ESP32 (3.3V Logic) — Pins auto-mapped to GPIO 21/22 (I2C), GPIO 5/18 (Sonar), GPIO 13 (Servo + ESP32Servo.h). Use a 1k/2k divider on 5V sensor outputs!"};
@@ -511,12 +640,12 @@ const makeLcdHeader=m=>m==="parallel"?"#include <LiquidCrystal.h>\nLiquidCrystal
 const makeLcdInit=m=>m==="parallel"?"  lcd.begin(16,2); lcd.clear();":"  lcd.init(); lcd.backlight(); lcd.clear();";
 const TIER_META={1:{short:"T1 FOUNDATION",cls:"tier-1"},2:{short:"T2 SMART SYSTEM",cls:"tier-2"},3:{short:"T3 FLAGSHIP",cls:"tier-3"},4:{short:"T4 TOP-NOTCH PRO",cls:"tier-4"}};
 
-/* ===================== v7.4 MULTI-SENSOR CODE STITCHER ===================== */
+/* ===================== MULTI-SENSOR CODE STITCHER ===================== */
 function stitchMultiSensorFirmware(topic,title,parts,lcdMode,dbg){
   const bp=getBoardProfile(),has=id=>selectedKit.has(id);
   if(has("rpi5")||has("jetson")){
     const activeNames=parts.filter(p=>p.cat!=="Board").map(p=>p.name);
-    return `# JARVIS v7.4 SUPERNOVA — EDGE AI MULTI-SENSOR MISSION\n# Topic: ${topic} | Build: ${title}\n# Active Hardware: ${activeNames.join(", ")||"Single-Board Computer"}\nimport time\nclass SupernovaEdgeNode:\n    def __init__(self):\n        self.x, self.p = 40.0, 10.0\n        self.sensors = ${JSON.stringify(activeNames)}\n    def kalman(self, z):\n        self.p += 0.6; k = self.p / (self.p + 4.5); self.x += k*(z - self.x); self.p *= (1-k); return self.x\n    def run_cycle(self, sample):\n        val = self.kalman(sample)\n        alert = val < 25.0\n        print(f"[${topic}] Kalman={val:.1f} | Modules={len(self.sensors)} | {'ALERT_ACTUATORS' if alert else 'NOMINAL'}")\nnode = SupernovaEdgeNode()\nfor s in [55, 42, 31, 21, 15]:\n    node.run_cycle(s)\n    time.sleep(0.4)`;
+    return {code:`# JARVIS 7.5 V SUPERNOVA (made by-Darsh Bagree) — EDGE AI MISSION\n# Topic: ${topic} | Build: ${title}\n# Active Hardware: ${activeNames.join(", ")||"Single-Board Computer"}\nimport time\nclass SupernovaEdgeNode:\n    def __init__(self):\n        self.x, self.p = 40.0, 10.0\n        self.sensors = ${JSON.stringify(activeNames)}\n    def kalman(self, z):\n        self.p += 0.6; k = self.p / (self.p + 4.5); self.x += k*(z - self.x); self.p *= (1-k); return self.x\n    def run_cycle(self, sample):\n        val = self.kalman(sample)\n        alert = val < 25.0\n        print(f"[${topic}] Kalman={val:.1f} | Modules={len(self.sensors)} | {'ALERT_ACTUATORS' if alert else 'NOMINAL'}")\nnode = SupernovaEdgeNode()\nfor s in [55, 42, 31, 21, 15]:\n    node.run_cycle(s)\n    time.sleep(0.4)`,libs:"Python 3 + Hardware SDKs"};
   }
 
   const hasLcd=has("lcd1602"),hasOled=has("oled"),hasServo=has("servo")||has("mg996r"),hasUs=has("ultrasonic"),hasDht=has("dht11"),hasMpu=has("mpu6050"),hasSoil=has("soil"),hasMq2=has("mq2"),hasPir=has("pir"),hasIr=has("ir_sensor"),hasLdr=has("ldr"),hasBuzz=has("buzzer"),hasRelay=has("relay"),hasLed=has("led_kit");
@@ -561,7 +690,6 @@ function stitchMultiSensorFirmware(topic,title,parts,lcdMode,dbg){
   if(hasRelay) setup.push(`  pinMode(${bp.relay}, OUTPUT); digitalWrite(${bp.relay}, HIGH);`);
   if(hasLed) setup.push(`  pinMode(${bp.led}, OUTPUT);`);
 
-  // Build loop readings for every selected sensor
   let metricLines=[],alertConds=[],dispA=[],dispB=[];
   if(hasUs){metricLines.push("  float distCm = kalman(readSonarCm());");alertConds.push("(distCm < 25.0f)");dispA.push(`"D:"+String(distCm,0)+"cm"`);}
   if(hasDht){metricLines.push("  float tempC = dht.readTemperature(); float hum = dht.readHumidity();");alertConds.push("(!isnan(tempC) && tempC > 33.0f)");dispA.push(`"T:"+String(isnan(tempC)?0:tempC,0)+"C"`);}
@@ -594,11 +722,11 @@ function stitchMultiSensorFirmware(topic,title,parts,lcdMode,dbg){
   }
   if(dbg) loop.push(`  Serial.print(${line1Expr}); Serial.print(" | "); Serial.print(${line2Expr}); Serial.println(alert ? " [ALERT]" : " [OK]");`);
 
-  const code=`// JARVIS v7.4 SUPERNOVA — AUTO-STITCHED MULTI-SENSOR FIRMWARE\n// Board : ${bp.name} (${bp.logic} Logic)\n// Topic : ${topic} | Build: ${title}\n${[...new Set(inc)].join("\n")}\n\n${decl.join("\n")}\nunsigned long lastTick = 0;\n\nvoid setup() {\n${dbg?`  Serial.begin(115200);\n  Serial.println(F("JARVIS v7.4: ${banner}"));\n`:""}${setup.join("\n")}\n}\n\nvoid loop() {\n${loop.join("\n")}\n}`;
+  const code=`// JARVIS 7.5 V SUPERNOVA (made by-Darsh Bagree)\n// Board : ${bp.name} (${bp.logic} Logic)\n// Topic : ${topic} | Build: ${title}\n${[...new Set(inc)].join("\n")}\n\n${decl.join("\n")}\nunsigned long lastTick = 0;\n\nvoid setup() {\n${dbg?`  Serial.begin(115200);\n  Serial.println(F("JARVIS 7.5V: ${banner}"));\n`:""}${setup.join("\n")}\n}\n\nvoid loop() {\n${loop.join("\n")}\n}`;
   return {code,libs:libs.length?[...new Set(libs)].join(" + "):"Built-in Arduino Core Libraries"};
 }
 
-/* ===================== 7.4 SUPERNOVA TOPIC ARCHITECT ===================== */
+/* ===================== TOPIC ARCHITECT ===================== */
 const TOPIC_PROFILES=[
   {chip:"🚀 Space & Mars Rovers",rx:/space|mars|rover|astro|satellite|lunar|rocket|orbit|planet|nasa|isro/i,label:"Space & Mars Rovers",recommend:["mpu6050","gps","solar","lora","rplidar"],
     roles:{ultrasonic:"Scans crater depth & boulder clearance ahead of rover",servo:"Articulates panoramic sensor mast or solar array",dht11:"Logs simulated habitat temp & humidity",mpu6050:"Tracks rover pitch, roll & slope tilt",gps:"Simulates waypoint navigation & base return",lora:"Beams long-range telemetry to Mission Control",solar:"Harvests sunlight for autonomous rover power",lcd1602:"Mission Control cockpit HUD",oled:"Compact rover telemetry screen"},
@@ -679,8 +807,8 @@ function renderTopicMissions(){
     const id="topic_build_"+i,hasPro=parts.some(p=>p.id==="rpi5"||p.id==="jetson");let pi=0;
     const wiring=parts.filter(p=>p.cat!=="Board").map(p=>autoWireRow(p,pins[pi++]||"D12",roleOf(p)));
     if(!wiring.length)wiring.push([boards[0]?.name||"Controller","USB / VIN / GND","5V Regulated / GND","Core power & ground bus ready"]);
-    const stitchedPreview=stitchMultiSensorFirmware(activeTopicText,bt.name,parts,"i2c_27",true);
-    generatedTopicProjects[id]={id,tier:bt.tier,domain:`Topic: ${activeTopicText}`,title:bt.name,desc:bt.goal,req:[],ext:hasPro?"py":"ino",libs:hasPro?"Python 3 + Hardware SDKs":stitchedPreview.libs,wiring,code:(m,d)=>stitchMultiSensorFirmware(activeTopicText,bt.name,parts,m,d).code};
+    const preview=stitchMultiSensorFirmware(activeTopicText,bt.name,parts,"i2c_27",true);
+    generatedTopicProjects[id]={id,tier:bt.tier,domain:`Topic: ${activeTopicText}`,title:bt.name,desc:bt.goal,req:[],ext:hasPro?"py":"ino",libs:preview.libs,wiring,code:(m,d)=>stitchMultiSensorFirmware(activeTopicText,bt.name,parts,m,d).code};
     const tm=TIER_META[bt.tier],roles=parts.filter(p=>p.cat!=="Board").slice(0,4);
     return `<div class="proj-card ready ${bt.tier===4?"t4-card":bt.tier===3?"t3-card":""}">
       <div>
@@ -701,7 +829,7 @@ function renderTopicMissions(){
   wrap.innerHTML=`<div class="proj-grid">${cards}</div>${banner}`;
 }
 
-/* ===================== 20 PROJECTS (BOARD-ADAPTIVE + MECHANICAL CHECKLISTS) ===================== */
+/* ===================== 20 PROJECTS ===================== */
 const PROJECTS=[
   {id:"kalman_ttc_radar",tier:4,domain:"DSP & Predictive Sensing",title:"1D Kalman-Filtered Velocity & Collision Predictor (TTC)",desc:"Fuses ultrasonic pings through a real-time 1D Kalman Filter to compute closing velocity (cm/s) and Time-To-Collision (TTC) like automotive ADAS.",req:[SLOT.MCU,"ultrasonic",SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["HC-SR04 Ultrasonic","VCC / GND / TRIG / ECHO",`${bp.v5} / GND / ${bp.trig} / ${bp.echo}`,`Point along motion axis (${bp.echoNote})`],["16x2 LCD (I2C)","VCC / GND / SDA / SCL",`${bp.v5} / GND / ${bp.i2c}`,"Distance, velocity & TTC"]],code:(m,d,bp)=>`${makeLcdHeader(m)}\nconst uint8_t TRIG=${bp.trig},ECHO=${bp.echo};\nfloat xE=50,pE=10,prevF=50; unsigned long pMs=0;\nfloat ping(){digitalWrite(TRIG,LOW);delayMicroseconds(2);digitalWrite(TRIG,HIGH);delayMicroseconds(10);digitalWrite(TRIG,LOW);unsigned long u=pulseIn(ECHO,HIGH,28000UL);return u==0?-1:(u*0.0343f)*0.5f;}\nfloat kalman(float z){pE+=0.6f;float K=pE/(pE+4.5f);xE+=K*(z-xE);pE*=(1-K);return xE;}\nvoid setup(){${d?"Serial.begin(115200);":""}pinMode(TRIG,OUTPUT);pinMode(ECHO,INPUT);${makeLcdInit(m)}lcd.print(F("ADAS KALMAN HUD"));delay(800);lcd.clear();pMs=millis();}\nvoid loop(){float r=ping();unsigned long n=millis();float dt=max(0.02f,(n-pMs)/1000.0f);pMs=n;if(r>2&&r<350){float f=kalman(r),v=(prevF-f)/dt;prevF=f;lcd.setCursor(0,0);lcd.print(F("D:"));lcd.print(f,1);lcd.print(F(" V:"));lcd.print(v,0);lcd.print(F("   "));lcd.setCursor(0,1);if(v>8){lcd.print(F("TTC: "));lcd.print(f/v,1);lcd.print(F("s      "));}else lcd.print(F("PATH: STABLE    "));${d?'Serial.print(r,1);Serial.print(",");Serial.println(f,1);':""}}delay(80);}`},
   {id:"pid_stabilizer",tier:4,mech:"Requires a physical pivot rail + ping-pong ball and hands-on Kp/Ki/Kd tuning via Serial Plotter.",domain:"Control Theory",title:"Closed-Loop PID Servo Stabilizer (Ball-on-Beam)",desc:"Computes Proportional, Integral, and Derivative error from ultrasonic feedback to dynamically tilt a servo beam and lock an object at a setpoint.",req:[SLOT.MCU,"ultrasonic",SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["HC-SR04 Ultrasonic","VCC / GND / TRIG / ECHO",`${bp.v5} / GND / ${bp.trig} / ${bp.echo}`,`Mounted on tilt rail (${bp.echoNote})`],["Servo Motor","VCC / GND / SIG",`${bp.v5} / GND / ${bp.servo}`,"Tilts beam (90° level)"],["16x2 LCD (I2C)","VCC / GND / SDA / SCL",`${bp.v5} / GND / ${bp.i2c}`,"Setpoint, Error & Angle"]],code:(m,d,bp)=>`${makeLcdHeader(m)}\n${bp.servoInc}\nconst int TRIG=${bp.trig},ECHO=${bp.echo},SP_PIN=${bp.servo};\nServo act; float SP=18,Kp=2.4,Ki=0.08,Kd=1.15,I=0,lE=0; unsigned long lMs=0;\nfloat dist(){digitalWrite(TRIG,LOW);delayMicroseconds(2);digitalWrite(TRIG,HIGH);delayMicroseconds(10);digitalWrite(TRIG,LOW);unsigned long u=pulseIn(ECHO,HIGH,20000UL);return u==0?SP:(u*0.0343f)*0.5f;}\nvoid setup(){${d?"Serial.begin(115200);":""}pinMode(TRIG,OUTPUT);pinMode(ECHO,INPUT);act.attach(SP_PIN);act.write(90);${makeLcdInit(m)}lMs=millis();}\nvoid loop(){unsigned long n=millis();float dt=max(0.02f,(n-lMs)/1000.0f);lMs=n;float p=constrain(dist(),3,38),e=SP-p;I=constrain(I+e*dt,-30,30);float out=Kp*e+Ki*I+Kd*((e-lE)/dt);lE=e;int a=constrain(90+(int)out,45,135);act.write(a);lcd.setCursor(0,0);lcd.print(F("POS:"));lcd.print(p,1);lcd.print(F(" SP:18  "));lcd.setCursor(0,1);lcd.print(F("ERR:"));lcd.print(e,1);lcd.print(F(" A:"));lcd.print(a);lcd.print(F("  "));${d?'Serial.print(SP);Serial.print(",");Serial.println(p);':""}delay(45);}`},
@@ -846,6 +974,13 @@ function refreshBlueprintCode(){
   document.getElementById("bpCode").textContent=p.code(document.getElementById("lcdModeSelect").value,document.getElementById("serialDebugToggle").checked,getBoardProfile());
 }
 function copyBlueprintCode(){navigator.clipboard.writeText(document.getElementById("bpCode").textContent).then(()=>toast("Code copied!")).catch(()=>toast("Press Cmd+C to copy."));}
+function copyBuildSheet(){
+  const p=getActiveProject();if(!p)return;
+  const bp=getBoardProfile(),rows=typeof p.wiring==="function"?p.wiring(bp):p.wiring;
+  const libs=typeof p.libs==="function"?p.libs(bp):p.libs;
+  const sheet=`JARVIS // OMNI-INVESTIGATOR LAB 7.5 V SUPERNOVA (made by-Darsh Bagree)\nPROJECT: ${p.title}\nDOMAIN: ${p.domain}\nBOARD: ${bp.name} (${bp.logic})\nLIBRARIES: ${libs}\n${p.mech?`MECHANICAL NOTE: ${p.mech}\n`:""}\nPIN-BY-PIN WIRING:\n`+rows.map(r=>`- ${r[0]}: [${r[1]}] -> [${r[2]}] (${r[3]})`).join("\n")+`\n\nCOMMON GROUND RULE: Connect every module GND and any external battery GND to controller GND.`;
+  navigator.clipboard.writeText(sheet).then(()=>toast("📄 Build Sheet copied!")).catch(()=>toast("Could not access clipboard."));
+}
 function downloadIno(){const p=getActiveProject(),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([document.getElementById("bpCode").textContent],{type:"text/plain"}));a.download=(p?p.id:"jarvis")+"."+(p?.ext||"ino");a.click();toast("Saved "+a.download);}
 function generatePitchFromProject(){
   const p=getActiveProject();if(!p)return;
@@ -980,9 +1115,11 @@ function stopTeleprompter(){tpPlay=false;clearInterval(tpST);clearInterval(tpCT)
 function toggleTpPlay(){if(tpPlay)return stopTeleprompter();tpPlay=true;document.getElementById("tpPlayBtn").textContent="⏸ Pause";const sc=document.getElementById("tpScreen");tpST=setInterval(()=>{sc.scrollTop+=(parseInt(document.getElementById("tpSpeed").value,10)||3)*.65;},30);tpCT=setInterval(()=>{if(tpRem>0){tpRem--;updateTpClock();}else{stopTeleprompter();toast("Round timer finished!");}},1000);}
 
 document.addEventListener("DOMContentLoaded",()=>{
-  document.getElementById("snapDate").value=new Date().toISOString().slice(0,10);
+  const today=new Date().toISOString().slice(0,10);
+  document.getElementById("snapDate").value=today;
+  document.getElementById("roboModelDate").value=today;
   document.getElementById("speechInput").value=SAMPLES.messy;
-  renderTopicQuickChips();renderRobotics();analyzeSpeech();renderHistory();
+  renderTopicQuickChips();renderRobotics();renderRoboticsModels();analyzeSpeech();renderHistory();
 });
 </script>
 </body>

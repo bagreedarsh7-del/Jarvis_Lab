@@ -185,9 +185,7 @@ table.wire-table th{color:var(--cyan);font-family:var(--mono);font-size:11.5px;t
   <div class="hud-meta">
     <span class="pill green" id="boardProfilePill">BOARD: UNO (5V)</span>
     <span class="pill cyan" id="outputModePill">OUTPUT: DISPLAY</span>
-    <button class="sm cyan" onclick="exportBackupJson()" title="Download full JSON backup of kits, models, and drafts">⬇ Backup</button>
-    <button class="sm" onclick="document.getElementById('backupFileInput').click()" title="Restore from a saved JSON backup">⬆ Restore</button>
-    <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)" />
+    <span class="pill cyan" id="speedBadge">KIT AUTO-SAVED</span>
   </div>
 </header>
 
@@ -277,7 +275,7 @@ table.wire-table th{color:var(--cyan);font-family:var(--mono);font-size:11.5px;t
     <div class="tier-bar">
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <span style="font-size:11.5px;color:var(--cyan);font-family:var(--mono);">LEVEL:</span>
-        <button class="tier-btn active" id="tf-all" onclick="setTierFilter('all')">All (23)</button>
+        <button class="tier-btn active" id="tf-all" onclick="setTierFilter('all')">All (25)</button>
         <button class="tier-btn" id="tf-1" onclick="setTierFilter('1')">T1 Beginner</button>
         <button class="tier-btn" id="tf-2" onclick="setTierFilter('2')">T2 Smart</button>
         <button class="tier-btn" id="tf-3" onclick="setTierFilter('3')">T3 Advanced</button>
@@ -537,10 +535,7 @@ table.wire-table th{color:var(--cyan);font-family:var(--mono);font-size:11.5px;t
     <div style="margin-bottom:10px;"><span class="ver-badge">v 7.5 V SUPERNOVA</span></div>
     <p class="copyright-bold" style="margin-bottom:13px;">Copyright 2026 Darsh Bagree. All rights reserved.</p>
     <div id="archStats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;"></div>
-    <div style="display:flex;justify-content:center;gap:8px;">
-      <button class="cyan sm" onclick="exportBackupJson()">⬇ Export Backup</button>
-      <button class="primary sm" onclick="closeModal('architectModal')">Close Seal</button>
-    </div>
+    <button class="primary sm" onclick="closeModal('architectModal')">Close Seal</button>
   </div>
 </div>
 
@@ -705,73 +700,7 @@ const hasMobileOption=()=>selectedKit.has("mobile_alert");
 const hasWifiBoard=()=>selectedKit.has("esp32")||selectedKit.has("esp8266");
 const isEsp32Active=()=>getBoardProfile().logic==="3.3V";
 const is5vBlockedOnEsp=c=>isEsp32Active()&&c&&c.v===5;
-// === END OF PART 1 — PASTE PART 2 RIGHT BELOW THIS LINE ===/* ===================== EXPORT / IMPORT JSON BACKUP ===================== */
-function exportBackupJson(){
-  const payload={
-    app:"JARVIS_OMNI_LAB_V75",
-    exportedAt:new Date().toISOString(),
-    kit:[...selectedKit],
-    customParts:savedCustom,
-    roboticsModels:getRoboticsModels(),
-    speechHistory:getHistory(),
-    ownIdea:(document.getElementById("ownIdeaInput").value||"").trim(),
-    wordLimit:{limit:wordLimit,lock:wordLimitLock},
-    ntfyTopic:getNtfyTopic()
-  };
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
-  a.download=`jarvis_lab_backup_${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  toast("Backup .json downloaded!");
-}
-
-function importBackupJson(e){
-  const file=e.target.files&&e.target.files[0];
-  e.target.value="";
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    try{
-      const data=JSON.parse(reader.result);
-      if(!data||typeof data!=="object")throw new Error("Invalid file");
-      if(Array.isArray(data.customParts)){
-        savedCustom.length=0;
-        data.customParts.forEach(p=>{
-          if(p&&p.id&&p.name){
-            savedCustom.push(p);
-            if(!COMPONENTS.some(c=>c.id===p.id))COMPONENTS.push(p);
-          }
-        });
-        safeSet(CUST_KEY,savedCustom);
-      }
-      if(Array.isArray(data.kit)){
-        selectedKit=new Set(data.kit.filter(id=>Boolean(getComp(id))));
-        persistKit();
-      }
-      if(Array.isArray(data.roboticsModels))safeSet(ROBO_LOG_KEY,data.roboticsModels);
-      if(Array.isArray(data.speechHistory))safeSet(LOG_KEY,data.speechHistory);
-      if(typeof data.ownIdea==="string"){
-        safeSet(OWN_IDEA_KEY,data.ownIdea);
-        document.getElementById("ownIdeaInput").value=data.ownIdea;
-        if(data.ownIdea.trim())renderOwnIdeaResult(data.ownIdea.trim());
-        else clearOwnIdea();
-      }
-      if(data.wordLimit&&typeof data.wordLimit==="object"){
-        wordLimit=Math.max(0,parseInt(data.wordLimit.limit,10)||0);
-        wordLimitLock=Boolean(data.wordLimit.lock);
-        persistWordLimit();syncWordLimitControls();
-      }
-      if(typeof data.ntfyTopic==="string"&&data.ntfyTopic.trim())safeSet(TOPIC_ID_KEY,data.ntfyTopic.trim());
-      renderRobotics();renderRoboticsModels();renderHistory();analyzeSpeech();
-      toast("Backup restored successfully!");
-    }catch(err){
-      toast("Invalid backup .json file.");
-    }
-  };
-  reader.readAsText(file);
-}
-
-/* ===================== 5V -> 3.3V SWAP ENGINE ===================== */
+// === END OF PART 1 — PASTE PART 2 RIGHT BELOW THIS LINE ===/* ===================== 5V -> 3.3V SWAP ENGINE ===================== */
 function swapPart(oldId,newId){
   const oc=getComp(oldId),nc=getComp(newId);if(!nc)return;
   selectedKit.delete(oldId);selectedKit.add(newId);
@@ -879,7 +808,6 @@ function allocatePins(parts,bp,lcdMode){
   const ids=parts.map(p=>p.id);
   const has=id=>ids.includes(id);
 
-  // Allocate unique analog pins
   [["ph",["ph_sensor","ph_3v"]],["tds",["tds_sensor"]],["turb",["turbidity"]],["soil",["soil"]],["wlvl",["water_level"]],["mq2",["mq2","mq135"]],["ldr",["ldr"]]].forEach(([key,list])=>{
     if(list.some(has)){
       const pin=takeA();
@@ -890,7 +818,6 @@ function allocatePins(parts,bp,lcdMode){
     }else map[key]=bp.analogPool[0];
   });
 
-  // Allocate unique digital pins
   if(has("ultrasonic")||has("ultrasonic_3v")){map.trig=takeD(bp.trig);map.echo=takeD(bp.echo);}else{map.trig=bp.trig;map.echo=bp.echo;}
   map.servo=(has("servo")||has("mg996r"))?takeD(bp.servo):bp.servo;
   map.dht=has("dht11")?takeD(bp.dht):bp.dht;
@@ -1261,12 +1188,12 @@ function renderTopicMissions(){
   document.getElementById("topicStatusPill").textContent=`3 Builds Ready for "${activeTopicText}"`;
 }
 
-/* ===================== ALL 23 BUILT-IN PROJECTS RESTORED & FIXED ===================== */
+/* ===================== ALL BUILT-IN PROJECTS RESTORED & FIXED ===================== */
 const PROJECTS=[
   {id:"water_esp32_3v",tier:4,domain:"Water Quality (3.3V Safe)",title:"ESP32 Aquarium & Water Purity Guardian (TDS + Temp)",desc:"Checks water purity (TDS) and water temperature using 3.3V-safe sensors and sends alerts to your phone.",simple:"Dip the waterproof temperature probe and TDS purity probe into an aquarium or glass of water. Both work at 3.3V on ESP32—if water gets too warm or impure, it alerts your phone.",req:[SLOT.MCU,"tds_sensor","ds18b20",SLOT.DISP],libs:()=>"OneWire + DallasTemperature + LiquidCrystal_I2C",wiring:bp=>[["TDS Water Purity","VCC / GND / A",`${bp.logic} / GND / ${bp.analogPool[0]}`,"3.3V safe, measures ppm"],["DS18B20 Water Temp","VCC / GND / DATA",`${bp.logic} / GND / ${bp.ds}`,"Waterproof probe (4.7k resistor)"],["Display / Mobile / Serial","Output",`${bp.i2c} or Wi-Fi/USB`,"Live water status"]],code:(m,d,bp)=>{const tdsPin=bp.analogPool[0],vR=bp.logic==="3.3V"?"3.3f":"5.0f";return m==="mobile"?wrapEsp32MobileCode("Aquarium Water Guardian",{decls:`#include <OneWire.h>\n#include <DallasTemperature.h>\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);`,setup:`  wt.begin();`,loop:`  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${tdsPin}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);`},"tds > 500 || (c != -127.0f && (c > 30.0f || c < 20.0f))",`String("TDS: ") + tds + " ppm | Temp: " + (c == -127.0f ? String("ERR") : String(c, 1) + " C")`):m==="serial"?`#include <OneWire.h>\n#include <DallasTemperature.h>\n\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);\n\nvoid setup() {\n  Serial.begin(115200);\n  wt.begin();\n}\n\nvoid loop() {\n  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${tdsPin}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);\n  Serial.print(F("TDS: ")); Serial.print(tds);\n  Serial.print(F(" ppm | Temp: "));\n  if (c == -127.0f) Serial.println(F("ERR")); else { Serial.print(c, 1); Serial.println(F(" C")); }\n  delay(1000);\n}`:`#include <OneWire.h>\n#include <DallasTemperature.h>\n${makeLcdHeader(m)}\n\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);\n\nvoid setup() {\n  wt.begin();\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${tdsPin}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);\n  lcd.setCursor(0, 0); lcd.print(F("TDS: ")); lcd.print(tds); lcd.print(F(" ppm   "));\n  lcd.setCursor(0, 1); lcd.print(F("TEMP: "));\n  if (c == -127.0f) lcd.print(F("ERR    ")); else { lcd.print(c, 1); lcd.print(F(" C   ")); }\n  delay(1000);\n}`;}},
   {id:"water_quality_lab",tier:4,domain:"Water Quality (pH + TDS)",title:"Full Drinking Water Lab (pH + TDS)",desc:"Tests acidity (pH) and dissolved solids (TDS) and shows whether the sample is in the typical safe range.",simple:"Dip both probes into a water sample. Calibrate the pH neutral offset with pH 7 buffer; readings between 6.5-8.5 pH and under 500 ppm TDS are labeled SAFE.",req:[SLOT.MCU,SLOT.PH,"tds_sensor",SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["pH Sensor","VCC / GND / Po",`${bp.logic==="3.3V"?"3.3V (use Gravity V2)":"5V"} / GND / ${bp.analogPool[0]}`,"pH 6.5-8.5 typical safe range"],["TDS Purity Sensor","VCC / GND / A",`${bp.logic} / GND / ${bp.analogPool[1]||bp.analogPool[0]}`,"Dissolved solids (ppm)"],["Display / Mobile / Serial","Output",`${bp.i2c} or USB/Wi-Fi`,"Shows SAFE or CHECK"]],code:(m,d,bp)=>{const pPin=bp.analogPool[0],tPin=bp.analogPool[1]||bp.analogPool[0],vR=bp.logic==="3.3V"?"3.3f":"5.0f",mid=bp.logic==="3.3V"?"1.65f":"2.5f";const readLine=`float ph = 7.0f + ((${mid} - (analogRead(${pPin}) * (${vR} / ${bp.adcMax}.0f))) / 0.18f);\n  int tds = (int)((analogRead(${tPin}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);\n  bool unsafe = (ph < 6.5f || ph > 8.5f || tds > 500);`;return m==="mobile"?wrapEsp32MobileCode("Drinking Water Lab",{loop:`  ${readLine}`},"unsafe",`String("pH: ") + String(ph, 1) + " | TDS: " + tds + (unsafe ? " CHECK WATER" : " SAFE")`):m==="serial"?`void setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  ${readLine}\n  Serial.print(F("pH: ")); Serial.print(ph, 1);\n  Serial.print(F(" | TDS: ")); Serial.print(tds);\n  Serial.println(unsafe ? F(" | CHECK WATER") : F(" | SAFE"));\n  delay(1000);\n}`:`${makeLcdHeader(m)}\n\nvoid setup() {\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  ${readLine}\n  lcd.setCursor(0, 0); lcd.print(F("pH:")); lcd.print(ph, 1); lcd.print(F(" TDS:")); lcd.print(tds); lcd.print(F("  "));\n  lcd.setCursor(0, 1); lcd.print(unsafe ? F("STATUS: CHECK!  ") : F("STATUS: SAFE    "));\n  delay(1000);\n}`;}},
   {id:"kalman_ttc_radar",tier:4,domain:"Smart Radar",title:"Crash-Warning Speed & Distance Radar",desc:"Measures distance and approach speed with 1D Kalman smoothing, warning before fast impact.",simple:"Point the ultrasonic sensor at a moving hand or toy car. It smooths shaky readings, estimates approach speed, and warns when something closes in fast.",req:[SLOT.MCU,SLOT.SONAR,SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Face moving object"],["Display / Serial / Mobile","Output",`${bp.i2c} or USB/Wi-Fi`,"Distance, speed & warning"]],code:(m,d,bp)=>m==="mobile"?wrapEsp32MobileCode("Crash Radar",{decls:`float pingCm(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,25000UL);return u==0?200.0f:(u*0.0343f)*0.5f;}`,setup:`  pinMode(${bp.trig}, OUTPUT);\n  pinMode(${bp.echo}, INPUT);`,loop:`  float cm = pingCm();`},"cm < 25.0f",`String("Dist: ") + String(cm, 1) + " cm" + (cm < 25.0f ? " | WARNING" : " | SAFE")`):m==="serial"?`const int TRIG_PIN = ${bp.trig};\nconst int ECHO_PIN = ${bp.echo};\nfloat xE = 50.0f, pE = 10.0f, pf = 50.0f;\nunsigned long pm = 0;\n\nfloat pingCm() {\n  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n  unsigned long u = pulseIn(ECHO_PIN, HIGH, 25000UL);\n  return u == 0 ? -1.0f : (u * 0.0343f) * 0.5f;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n  pm = millis();\n}\n\nvoid loop() {\n  float r = pingCm();\n  unsigned long n = millis();\n  float dt = max(0.02f, (n - pm) / 1000.0f);\n  pm = n;\n  if (r > 2.0f && r < 300.0f) {\n    pE += 0.6f; float K = pE / (pE + 4.5f); xE += K * (r - xE); pE *= (1.0f - K);\n    float v = (pf - xE) / dt; pf = xE;\n    Serial.print(F("Dist: ")); Serial.print(xE, 1);\n    Serial.print(F(" cm | Speed: ")); Serial.print(v, 0);\n    Serial.println(v > 8.0f ? F(" cm/s -> WARNING") : F(" -> SAFE"));\n  }\n  delay(120);\n}`:`${makeLcdHeader(m)}\n\nconst int TRIG_PIN = ${bp.trig};\nconst int ECHO_PIN = ${bp.echo};\nfloat xE = 50.0f, pE = 10.0f, pf = 50.0f;\nunsigned long pm = 0;\n\nfloat pingCm() {\n  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n  unsigned long u = pulseIn(ECHO_PIN, HIGH, 25000UL);\n  return u == 0 ? -1.0f : (u * 0.0343f) * 0.5f;\n}\n\nvoid setup() {\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n${makeLcdInit(m)}\n  pm = millis();\n}\n\nvoid loop() {\n  float r = pingCm();\n  unsigned long n = millis();\n  float dt = max(0.02f, (n - pm) / 1000.0f);\n  pm = n;\n  if (r > 2.0f && r < 300.0f) {\n    pE += 0.6f; float K = pE / (pE + 4.5f); xE += K * (r - xE); pE *= (1.0f - K);\n    float v = (pf - xE) / dt; pf = xE;\n    lcd.setCursor(0, 0); lcd.print(F("D:")); lcd.print(xE, 1); lcd.print(F(" V:")); lcd.print(v, 0); lcd.print(F("  "));\n    lcd.setCursor(0, 1); lcd.print(v > 8.0f ? F("CRASH WARNING!  ") : F("PATH: SAFE      "));\n  }\n  delay(80);\n}`},
-  {id:"pid_stabilizer",tier:4,mech:"Requires a physical pivot rail + ping-pong ball and tuning Kp/Ki/Kd.",domain:"Control Theory",title:"Closed-Loop PID Ball-on-Beam Stabilizer",desc:"Tilts a seesaw beam with a servo to keep a rolling ball locked at a 18 cm setpoint using PID math.",simple:"Put a ping-pong ball on a tilted track with the ultrasonic sensor at one end. The servo tilts automatically to balance the ball at 18 cm.",req:[SLOT.MCU,SLOT.SONAR,SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Mounted at end of rail"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Tilts beam (90 deg level)"]],code:(m,d,bp)=>{const ser=m==="serial"||m==="mobile";return `${bp.servoInc}\n${ser?"":makeLcdHeader(m)+"\n"}\nServo act;\nfloat SP = 18.0f, Kp = 2.4f, Ki = 0.08f, Kd = 1.15f, I = 0.0f, lE = 0.0f;\nunsigned long lMs = 0;\n\nfloat readDist() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long u = pulseIn(${bp.echo}, HIGH, 20000UL);\n  return u == 0 ? SP : (u * 0.0343f) * 0.5f;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);\n  act.attach(${bp.servo}); act.write(90);\n${ser?"":makeLcdInit(m)}\n  lMs = millis();\n}\n\nvoid loop() {\n  unsigned long n = millis();\n  float dt = max(0.02f, (n - lMs) / 1000.0f); lMs = n;\n  float p = constrain(readDist(), 3.0f, 38.0f), e = SP - p;\n  I = constrain(I + e * dt, -30.0f, 30.0f);\n  int a = constrain(90 + (int)(Kp * e + Ki * I + Kd * ((e - lE) / dt)), 45, 135);\n  lE = e; act.write(a);\n${ser?'  Serial.print(F("Pos: ")); Serial.print(p, 1); Serial.print(F(" | Ang: ")); Serial.println(a);':'  lcd.setCursor(0, 0); lcd.print(F("POS:")); lcd.print(p, 1); lcd.print(F("cm   ")); lcd.setCursor(0, 1); lcd.print(F("ANG:")); lcd.print(a); lcd.print(F(" deg  "));'}\n  delay(45);\n}`;}},
+  {id:"pid_stabilizer",tier:4,mech:"Requires a physical pivot rail + ping-pong ball and tuning Kp/Ki/Kd.",domain:"Control Theory",title:"Closed-Loop PID Ball-on-Beam Stabilizer",desc:"Tilts a seesaw beam with a servo to keep a rolling ball locked at an 18 cm setpoint using PID math.",simple:"Put a ping-pong ball on a tilted track with the ultrasonic sensor at one end. The servo tilts automatically to balance the ball at 18 cm.",req:[SLOT.MCU,SLOT.SONAR,SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Mounted at end of rail"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Tilts beam (90 deg level)"]],code:(m,d,bp)=>{const ser=m==="serial"||m==="mobile";return `${bp.servoInc}\n${ser?"":makeLcdHeader(m)+"\n"}\nServo act;\nfloat SP = 18.0f, Kp = 2.4f, Ki = 0.08f, Kd = 1.15f, I = 0.0f, lE = 0.0f;\nunsigned long lMs = 0;\n\nfloat readDist() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long u = pulseIn(${bp.echo}, HIGH, 20000UL);\n  return u == 0 ? SP : (u * 0.0343f) * 0.5f;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);\n  act.attach(${bp.servo}); act.write(90);\n${ser?"":makeLcdInit(m)}\n  lMs = millis();\n}\n\nvoid loop() {\n  unsigned long n = millis();\n  float dt = max(0.02f, (n - lMs) / 1000.0f); lMs = n;\n  float p = constrain(readDist(), 3.0f, 38.0f), e = SP - p;\n  I = constrain(I + e * dt, -30.0f, 30.0f);\n  int a = constrain(90 + (int)(Kp * e + Ki * I + Kd * ((e - lE) / dt)), 45, 135);\n  lE = e; act.write(a);\n${ser?'  Serial.print(F("Pos: ")); Serial.print(p, 1); Serial.print(F(" | Ang: ")); Serial.println(a);':'  lcd.setCursor(0, 0); lcd.print(F("POS:")); lcd.print(p, 1); lcd.print(F("cm   ")); lcd.setCursor(0, 1); lcd.print(F("ANG:")); lcd.print(a); lcd.print(F(" deg  "));'}\n  delay(45);\n}`;}},
   {id:"self_balancing_bot",tier:4,mech:"Requires a 2-wheel tall chassis, high-mounted battery, and PID tuning.",domain:"Dynamic Robotics",title:"Self-Balancing Inverted Pendulum Robot (IMU + PID)",desc:"Fuses MPU-6050 accelerometer and gyro readings via a complementary filter to stay upright on two wheels.",simple:"Reads tilt angle 200 times a second from MPU-6050 and drives the wheels forward or backward to stop the robot from falling over.",req:[SLOT.MCU,"mpu6050","l298n","bo_motors"],libs:()=>"Wire",wiring:bp=>[["MPU-6050 IMU","VCC / GND / SDA / SCL",`${bp.logic} / GND / ${bp.i2c}`,"Flat at chassis center"],["L298N Driver","12V / GND / IN1-4 / ENA,ENB",`Batt+ / GND / ${bp.mPins.join(",")} / ${bp.mPwm.join(",")}`,"Tie Batt GND to board GND"]],code:(m,d,bp)=>`#include <Wire.h>\n\nfloat ang = 0.0f, eSum = 0.0f, lE = 0.0f;\nunsigned long pUs = 0;\n\nvoid drv(int p) {\n  bool f = p >= 0;\n  int s = constrain(abs(p), 0, 255);\n  digitalWrite(${bp.mPins[0]}, f); digitalWrite(${bp.mPins[1]}, !f);\n  digitalWrite(${bp.mPins[2]}, f); digitalWrite(${bp.mPins[3]}, !f);\n  analogWrite(${bp.mPwm[0]}, s); analogWrite(${bp.mPwm[1]}, s);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin();\n  Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission(true);\n  int pins[6] = {${bp.mPins.join(",")},${bp.mPwm.join(",")}};\n  for (int i = 0; i < 6; i++) pinMode(pins[i], OUTPUT);\n  pUs = micros();\n}\n\nvoid loop() {\n  unsigned long n = micros();\n  float dt = (n - pUs) / 1000000.0f;\n  if (dt < 0.005f) return;\n  pUs = n;\n  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false);\n  Wire.requestFrom(0x68, 14, true);\n  Wire.read(); Wire.read();\n  int16_t ay = (Wire.read() << 8) | Wire.read();\n  int16_t az = (Wire.read() << 8) | Wire.read();\n  Wire.read(); Wire.read();\n  int16_t gx = (Wire.read() << 8) | Wire.read();\n  ang = 0.98f * (ang + (gx / 131.0f) * dt) + 0.02f * (atan2(ay, az) * 57.3f);\n  if (abs(ang) > 42.0f) { drv(0); eSum = 0.0f; return; }\n  float e = -ang; eSum = constrain(eSum + e * dt, -40.0f, 40.0f);\n  float out = 26.0f * e + 0.8f * eSum + 1.4f * ((e - lE) / dt);\n  lE = e; drv((int)out);\n}`},
   {id:"lora_disaster_mesh",tier:4,domain:"Long-Range RF",title:"Off-Grid LoRa GPS Disaster Rescue Beacon",desc:"Broadcasts GPS coordinates and temperature over kilometers via sub-GHz LoRa with no Wi-Fi or cell towers.",simple:"Reads your outdoor GPS location and temperature and beams SOS packets over long-range LoRa radio.",req:[SLOT.MCU,"lora","gps","dht11"],libs:()=>"LoRa + TinyGPSPlus + DHT",wiring:bp=>[["SX1278 LoRa","3.3V / GND / NSS / RST / DIO0","3.3V / GND / D10 / D9 / D2","3.3V ONLY!"],["NEO-6M GPS","VCC / GND / TX / RX",`3.3V / GND / D4 / D3`,"9600 baud"],["DHT11 Sensor","VCC / GND / DATA",`${bp.logic} / GND / ${bp.dht}`,"Air temp"]],code:(m,d,bp)=>`#include <SPI.h>\n#include <LoRa.h>\n#include <SoftwareSerial.h>\n#include <TinyGPSPlus.h>\n#include <DHT.h>\n\nSoftwareSerial gs(4, 3);\nTinyGPSPlus gps;\nDHT dht(${bp.dht}, DHT11);\nuint32_t pktId = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  gs.begin(9600);\n  dht.begin();\n  LoRa.setPins(10, 9, 2);\n  if (!LoRa.begin(433E6)) while (1);\n  LoRa.setSpreadingFactor(10);\n}\n\nvoid loop() {\n  while (gs.available()) gps.encode(gs.read());\n  static unsigned long t = 0;\n  if (millis() - t > 4000) {\n    t = millis();\n    String p = "SOS#" + String(++pktId) + "|" + String(gps.location.lat(), 5) + "," + String(gps.location.lng(), 5) + "|T:" + String((int)dht.readTemperature());\n    LoRa.beginPacket(); LoRa.print(p); LoRa.endPacket();\n    Serial.println(p);\n  }\n}`},
   {id:"edge_ai_vision",tier:4,domain:"Edge AI Vision",title:"Edge AI OpenCV Object-Tracking Pan-Tilt Sentry",desc:"Runs live face/object tracking on Raspberry Pi 5 or Jetson to compute pan angle toward the target.",simple:"Uses a Pi/Jetson camera with OpenCV to detect a face in real time and compute the servo pan angle to keep it centered.",req:[SLOT.PRO_CPU,"camera",SLOT.SERVO],libs:()=>"Python 3 + opencv-python + gpiozero",ext:"py",wiring:()=>[["Camera Module","CSI / USB3","CAM0 / USB3","Live video"],["Pan Servo","VCC / GND / PWM","Ext 5V / Common GND / GPIO 18","Tie Ext GND to Pi/Jetson GND"]],code:()=>`import cv2\n\ncap = cv2.VideoCapture(0)\ncascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")\npan = 90.0\n\nwhile True:\n    ok, frame = cap.read()\n    if not ok:\n        break\n    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n    hits = cascade.detectMultiScale(gray, 1.2, 5, minSize=(60, 60))\n    if len(hits):\n        x, y, w, h = max(hits, key=lambda b: b[2] * b[3])\n        pan = max(15.0, min(165.0, pan - 0.06 * ((x + w / 2) - frame.shape[1] / 2)))\n        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 229, 255), 2)\n        cv2.putText(frame, f"PAN:{pan:.1f}", (x, y - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 229, 255), 2)\n    cv2.imshow("AI Sentry", frame)\n    if cv2.waitKey(1) & 0xFF == ord("q"):\n        break\n\ncap.release()\ncv2.destroyAllWindows()`},

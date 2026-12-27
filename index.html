@@ -37,7 +37,7 @@ button.sm{padding:4px 9px;font-size:12px}
 .tab-btn.drop-hover{background:var(--green-dim);border-color:var(--green);color:#fff;transform:scale(1.03)}
 .hud-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px}
 .pill{background:var(--panel);border:1px solid var(--border);padding:4px 9px;border-radius:99px;font-size:11.5px}
-.pill.cyan{border-color:var(--cyan);color:var(--cyan)}.pill.green{border-color:var(--green);color:var(--green)}.pill.amber{border-color:var(--amber);color:var(--amber)}.pill.purple{border-color:var(--purple);color:var(--purple)}
+.pill.cyan{border-color:var(--cyan);color:var(--cyan)}.pill.green{border-color:var(--green);color:var(--green)}.pill.amber{border-color:var(--amber);color:var(--amber)}.pill.purple{border-color:var(--purple);color:var(--purple)}.pill.red{border-color:var(--red);color:#ff9cb0;background:var(--red-dim)}
 .container{max-width:1440px;margin:0 auto;padding:16px 18px 70px}
 .view{display:none}.view.active{display:block}
 .card{background:linear-gradient(180deg,var(--panel),#091224);border:1px solid var(--border);border-radius:14px;padding:15px;box-shadow:0 6px 24px #00000044}
@@ -115,16 +115,28 @@ button.sm{padding:4px 9px;font-size:12px}
 .script-dock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);z-index:85;padding:14px 26px;border-radius:15px;background:linear-gradient(135deg,#072a20,#0c1e3d);border:2px dashed var(--green);color:#d7fff0;font-family:var(--mono);font-size:13px;font-weight:700;transition:.2s;pointer-events:none}
 .script-dock.visible{transform:translateX(-50%) translateY(0);pointer-events:auto}
 .script-dock.over{background:linear-gradient(135deg,#0f4d3a,#005f73);border-style:solid;border-color:#00e5ff;color:#fff;transform:translateX(-50%) scale(1.04)}
-.script-builder-bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:9px 11px;margin-bottom:11px;border-radius:10px;background:linear-gradient(135deg,#08192e,#101230);border:1px solid #10b98166}
+.script-builder-bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:9px 11px;margin-bottom:10px;border-radius:10px;background:linear-gradient(135deg,#08192e,#101230);border:1px solid #10b98166}
 .script-builder-bar .input{width:auto;flex:1;min-width:150px;padding:6px 9px;font-size:12.5px}
+.word-limit-box{margin-bottom:10px;padding:10px 12px;border-radius:10px;background:#071426;border:1px solid #1e3f6e}
+.word-limit-box.near{border-color:var(--amber);background:#1b1507}
+.word-limit-box.over{border-color:var(--red);background:#240c16}
+.wl-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.wl-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.wl-controls .input{width:auto;padding:5px 8px;font-size:12px}
+.wl-chip{padding:3px 8px;font-size:11px;border-radius:99px;background:#0b1c34;border:1px solid #244572;color:var(--muted)}
+.wl-chip.active{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan)}
+.wl-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:7px;font-size:11.5px;font-family:var(--mono);color:var(--muted)}
 .toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px;align-items:center}
-textarea.draft-box{width:100%;min-height:260px;resize:vertical;background:#060e1c;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14px;line-height:1.65;color:var(--text);outline:none}
-.xray-box{min-height:260px;background:#060e1c;border:1px solid var(--cyan);border-radius:10px;padding:12px;font-size:14px;line-height:1.85;white-space:pre-wrap}
+textarea.draft-box{width:100%;min-height:255px;resize:vertical;background:#060e1c;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14px;line-height:1.65;color:var(--text);outline:none}
+textarea.draft-box.over{border-color:var(--red)}
+.xray-box{min-height:255px;background:#060e1c;border:1px solid var(--cyan);border-radius:10px;padding:12px;font-size:14px;line-height:1.85;white-space:pre-wrap}
 .hl{padding:1px 4px;border-radius:4px;cursor:pointer;font-weight:600;border-bottom:2px solid}
 .hl-filler{background:#ffb02028;color:#ffd17a;border-color:var(--amber)}.hl-long{background:#a78bfa28;color:#ddd0ff;border-color:var(--purple)}.hl-ai{background:#ff4d6d28;color:#ff9cb0;border-color:var(--red)}
 .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}
 .stat-box{background:#071122;border:1px solid #183052;border-radius:9px;padding:7px 9px;text-align:center}
-.stat-box .val{font-size:17px;font-weight:800;font-family:var(--mono);color:var(--cyan)}.stat-box .lbl{font-size:10.5px;color:var(--muted)}
+.stat-box.over{border-color:var(--red);background:#240c16}.stat-box.over .val{color:var(--red)}
+.stat-box.near{border-color:var(--amber);background:#1b1507}.stat-box.near .val{color:var(--amber)}
+.stat-box .val{font-size:16px;font-weight:800;font-family:var(--mono);color:var(--cyan)}.stat-box .lbl{font-size:10.5px;color:var(--muted)}
 .meter-bar-wrap{margin-bottom:8px}.meter-label{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:3px;color:var(--muted)}
 .meter-track{height:7px;background:#07101f;border-radius:99px;overflow:hidden;border:1px solid #193152}.meter-fill{height:100%;border-radius:99px;transition:width .25s}
 .rhythm-bars{display:flex;align-items:flex-end;gap:3px;height:70px;padding:5px 4px 0;background:#060e1c;border:1px solid #183052;border-radius:8px;overflow-x:auto}
@@ -192,7 +204,7 @@ table.wire-table th{color:var(--cyan);font-family:var(--mono);font-size:11px;tex
       <div class="std-groups" id="standardGroups"></div>
 
       <div class="card-title" style="margin-top:6px;">
-        <span>SEARCH 68+ COMPONENTS (PRICES ARE APPROX. • 3.3V vs 5V CHECKED FOR ESP32)</span>
+        <span>SEARCH 69 COMPONENTS (PRICES ARE APPROX. • 3.3V vs 5V CHECKED FOR ESP32)</span>
         <span style="font-size:11px;color:var(--muted);">Click any part to add/remove • Auto-saves locally</span>
       </div>
       <div style="margin-bottom:9px;">
@@ -331,6 +343,47 @@ table.wire-table th{color:var(--cyan);font-family:var(--mono);font-size:11px;tex
           </select>
           <button class="green sm" onclick="makeScriptFromDropdown()">🎙️ Make a Script</button>
         </div>
+
+        <!-- WORD COUNT LIMIT BLOCK -->
+        <div class="word-limit-box" id="wordLimitBox">
+          <div class="wl-row">
+            <div class="wl-controls">
+              <span style="font-size:11px;color:var(--cyan);font-family:var(--mono);font-weight:700;">WORD LIMIT:</span>
+              <select id="wordLimitPreset" class="input" onchange="onWordLimitPresetChange()">
+                <option value="">No limit</option>
+                <option value="100">100 words</option>
+                <option value="150">150 words (~1 min)</option>
+                <option value="250">250 words (~2 min)</option>
+                <option value="300">300 words</option>
+                <option value="500">500 words (Essay)</option>
+                <option value="750">750 words</option>
+                <option value="1000">1000 words</option>
+                <option value="1500">1500 words</option>
+                <option value="custom">Custom...</option>
+              </select>
+              <input id="wordLimitInput" class="input" type="number" min="1" max="50000" placeholder="Type limit" style="width:96px;" oninput="onWordLimitInputChange()" />
+              <button class="wl-chip" data-wl="150" onclick="setQuickWordLimit(150)">150</button>
+              <button class="wl-chip" data-wl="250" onclick="setQuickWordLimit(250)">250</button>
+              <button class="wl-chip" data-wl="500" onclick="setQuickWordLimit(500)">500</button>
+              <button class="wl-chip" data-wl="1000" onclick="setQuickWordLimit(1000)">1000</button>
+              <button class="sm" onclick="clearWordLimit()">Clear</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label style="font-size:11.5px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Stop new words from being added past the limit">
+                <input type="checkbox" id="wordLimitLock" onchange="toggleWordLimitLock()" /> Strict lock
+              </label>
+              <button class="danger sm" id="trimLimitBtn" style="display:none;" onclick="trimDraftToLimit()">Trim to Limit</button>
+            </div>
+          </div>
+          <div class="meter-track" id="wordLimitTrack" style="margin-top:8px;display:none;">
+            <div class="meter-fill" id="wordLimitFill" style="width:0%;background:var(--cyan);"></div>
+          </div>
+          <div class="wl-meta">
+            <span id="wordLimitStatus">No word limit set — pick a preset or type any number.</span>
+            <span id="wordLimitPill" class="pill" style="padding:2px 8px;font-size:10.5px;">UNLIMITED</span>
+          </div>
+        </div>
+
         <div class="toolbar">
           <button class="sm primary" onclick="autoPolishAll()">⚡ Auto-Polish</button>
           <button class="sm amber" onclick="fixCategory('filler')">Fix Fillers</button>
@@ -340,11 +393,11 @@ table.wire-table th{color:var(--cyan);font-family:var(--mono);font-size:11px;tex
           <button class="sm" id="xrayToggleBtn" onclick="toggleXrayView()">🔍 X-Ray: OFF</button>
           <button class="sm green" onclick="openTeleprompter()">🎬 Teleprompter</button>
         </div>
-        <textarea id="speechInput" class="draft-box" placeholder="Write your essay or pick/drag any robotics project above..." oninput="analyzeSpeech()"></textarea>
+        <textarea id="speechInput" class="draft-box" placeholder="Write your essay or pick/drag any robotics project above..." oninput="onSpeechInput()"></textarea>
         <div id="xrayView" class="xray-box" style="display:none;"></div>
         <div id="xrayLegend" style="display:none;font-size:11px;color:var(--muted);margin-top:5px;">Click to fix: <span class="hl hl-filler">Filler</span> <span class="hl hl-long">Long Word</span> <span class="hl hl-ai">AI Buzz</span></div>
         <div class="stat-row">
-          <div class="stat-box"><div class="val" id="stWords">0</div><div class="lbl">Words</div></div>
+          <div class="stat-box" id="stWordsBox"><div class="val" id="stWords">0</div><div class="lbl" id="stWordsLbl">Words</div></div>
           <div class="stat-box"><div class="val" id="stTime">0:00</div><div class="lbl">Speak Time</div></div>
           <div class="stat-box"><div class="val" id="stClarity">0%</div><div class="lbl">Clarity</div></div>
           <div class="stat-box"><div class="val" id="stAvgLen">0</div><div class="lbl">Words/Sent</div></div>
@@ -525,9 +578,9 @@ function switchTab(t){
 }
 const closeModal=id=>document.getElementById(id).classList.remove("open");
 
-const KIT_KEY="jarvis_kit_v74",CUST_KEY="jarvis_custom_parts_v74",ROBO_LOG_KEY="jarvis_robotics_models_v75",OWN_IDEA_KEY="jarvis_own_idea_v75",DEFAULT_KIT=["zero_pcb","uno","lcd1602","ultrasonic","servo"];
+const KIT_KEY="jarvis_kit_v74",CUST_KEY="jarvis_custom_parts_v74",ROBO_LOG_KEY="jarvis_robotics_models_v75",OWN_IDEA_KEY="jarvis_own_idea_v75",WL_KEY="jarvis_word_limit_v75",DEFAULT_KIT=["zero_pcb","uno","lcd1602","ultrasonic","servo"];
 
-// v: 3 = safe on 3.3V (ESP32 + Uno), v: 5 = needs 5V (shows warning + swap on ESP32!), v: 0 = board/power/misc
+// v: 3 = safe on 3.3V (ESP32 + Uno), v: 5 = needs 5V (shows warning + swap on ESP32), v: 0 = board/power/misc
 const RAW_PARTS=[
   ["zero_pcb","Zero PCB (Perfboard)","Board","PCB & Boards",35,0,[0,0,0,5,0,15]],
   ["uno","Arduino Uno R3","Board","PCB & Boards",449,0,[10,10,10,35,5,15]],
@@ -645,13 +698,10 @@ const isEsp32Active=()=>getBoardProfile().logic==="3.3V";
 const is5vBlockedOnEsp=c=>isEsp32Active()&&c&&c.v===5;
 
 function swapPart(oldId,newId){
-  const oc=getComp(oldId),nc=getComp(newId);
-  if(!nc)return;
-  selectedKit.delete(oldId);
-  selectedKit.add(newId);
+  const oc=getComp(oldId),nc=getComp(newId);if(!nc)return;
+  selectedKit.delete(oldId);selectedKit.add(newId);
   if(newId==="mobile_alert"&&!hasWifiBoard())selectedKit.add("esp32");
-  persistKit();
-  renderRobotics();
+  persistKit();renderRobotics();
   if(document.getElementById("blueprintModal").classList.contains("open")){
     const sel=document.getElementById("lcdModeSelect");
     if(newId==="mobile_alert")sel.value="mobile";
@@ -666,8 +716,7 @@ function swapAllTo3v(){
   if(!bad.length)return;
   bad.forEach(c=>{selectedKit.delete(c.id);selectedKit.add(SWAP_3V[c.id].to);});
   if(selectedKit.has("mobile_alert")&&!hasWifiBoard())selectedKit.add("esp32");
-  persistKit();
-  renderRobotics();
+  persistKit();renderRobotics();
   if(document.getElementById("blueprintModal").classList.contains("open"))refreshBlueprintCode();
   toast(`Swapped ${bad.length} part(s) to 3.3V ESP32-safe equivalents!`);
 }
@@ -676,9 +725,7 @@ function buildVoltageWarningHtml(badParts){
   if(!badParts.length)return"";
   const hasSwaps=badParts.some(c=>SWAP_3V[c.id]?.to);
   const rows=badParts.map(c=>{
-    const s=SWAP_3V[c.id]||{};
-    const tComp=s.to?getComp(s.to):null;
-    const aComp=s.alt?getComp(s.alt):null;
+    const s=SWAP_3V[c.id]||{},tComp=s.to?getComp(s.to):null,aComp=s.alt?getComp(s.alt):null;
     return `<div class="swap-row">
       <div><strong>${escHtml(c.name)}</strong> (5V) <span style="color:#ffb3c1;">— ${escHtml(s.why||"Needs 5V supply or level shifter on ESP32 3.3V pins")}</span></div>
       <div class="swap-btns">
@@ -765,8 +812,7 @@ function renderOwnIdeaResult(raw){
   const simpleDesc=matched?`Built for "${title}": this project ${matched.why}. It checks live sensors every second and alerts you automatically.`:`Built for "${title}": your board reads active sensors live, checks limits, and reacts automatically.`;
   const steps=matched?matched.steps:[`Wire your sensors to your ${getBoardProfile().name} using the table below.`,`Upload the generated code for "${title}".`,`Test it live and inspect the output.`];
 
-  const bpParts=kitParts.length?kitParts:sugList;
-  const wiring=assignWiringRows(bpParts,roleFor);
+  const bpParts=kitParts.length?kitParts:sugList,wiring=assignWiringRows(bpParts,roleFor);
   const defMode=hasMobileOption()&&hasWifiBoard()?"mobile":(hasSerialOption()&&!hasHardwareDisplay()?"serial":"i2c_27");
   ownIdeaProject={id:"own_idea",tier:4,domain:`My Idea: ${domain}`,title,desc:simpleDesc,simple:`Based on your idea ("${raw}"): ${simpleDesc}`,req:[],ext:bpParts.some(p=>p.id==="rpi5"||p.id==="jetson")?"py":"ino",libs:(bp,m)=>stitchMultiSensorFirmware(title,title,bpParts,m||defMode,true).libs,wiring,code:(m,d)=>stitchMultiSensorFirmware(title,title,bpParts,m,d).code};
   populateScriptProjectSelect();
@@ -850,8 +896,7 @@ function getBoardProfile(){
 const makeLcdHeader=m=>m==="parallel"?"#include <LiquidCrystal.h>\nLiquidCrystal lcd(12, 11, 5, 4, 3, 2);":(m==="i2c_27"||m==="i2c_3f")?`#include <Wire.h>\n#include <LiquidCrystal_I2C.h>\nLiquidCrystal_I2C lcd(${m==="i2c_3f"?"0x3F":"0x27"}, 16, 2);`:"";
 const makeLcdInit=m=>m==="parallel"?"  lcd.begin(16, 2);\n  lcd.clear();":(m==="i2c_27"||m==="i2c_3f")?"  lcd.init();\n  lcd.backlight();\n  lcd.clear();":"";
 const TIER_META={1:{short:"T1 BEGINNER",cls:"tier-1"},2:{short:"T2 SMART",cls:"tier-2"},3:{short:"T3 ADVANCED",cls:"tier-3"},4:{short:"T4 PRO",cls:"tier-4"}};
-
-function asciiClean(s){return String(s||"").replace(/[^\x20-\x7E]/g,"").replace(/"/g,"'").trim()||"Sensor Project";}
+const asciiClean=s=>String(s||"").replace(/[^\x20-\x7E]/g,"").replace(/"/g,"'").trim()||"Sensor Project";
 
 function wrapEsp32MobileCode(title,sn,alertCond,summaryExpr){
   const bp=getBoardProfile(),is8266=bp.id==="esp8266",safeTitle=asciiClean(title);
@@ -925,11 +970,8 @@ ${sn.loop||""}
 }
 
 function stitchMultiSensorFirmware(topic,title,parts,lcdMode,dbg){
-  const bp=getBoardProfile(),has=id=>selectedKit.has(id)||parts.some(p=>p.id===id);
-  const safeTitle=asciiClean(title);
-  if(has("rpi5")||has("jetson")){
-    return {code:`import time\nfor s in [50, 38, 22, 14]:\n    print(f"${safeTitle}: {s}")\n    time.sleep(0.5)`,libs:"Python 3"};
-  }
+  const bp=getBoardProfile(),has=id=>selectedKit.has(id)||parts.some(p=>p.id===id),safeTitle=asciiClean(title);
+  if(has("rpi5")||has("jetson"))return{code:`import time\nfor s in [50, 38, 22, 14]:\n    print(f"${safeTitle}: {s}")\n    time.sleep(0.5)`,libs:"Python 3"};
   const mob=lcdMode==="mobile",ser=lcdMode==="serial";
   const hasLcd=!ser&&!mob&&has("lcd1602"),hasOled=!ser&&!mob&&has("oled");
   const hasServo=has("servo")||has("mg996r"),hasUs=has("ultrasonic")||has("ultrasonic_3v"),hasDht=has("dht11"),hasSoil=has("soil"),hasMq2=has("mq2")||has("mq135"),hasBme=has("bme680"),hasPir=has("pir")||has("pir_3v"),hasIr=has("ir_sensor"),hasLdr=has("ldr"),hasBuzz=has("buzzer"),hasRelay=has("relay")||has("relay_3v");
@@ -956,8 +998,7 @@ function stitchMultiSensorFirmware(topic,title,parts,lcdMode,dbg){
   if(hasBuzz)setup.push(`  pinMode(${bp.buzz}, OUTPUT);`);
   if(hasRelay)setup.push(`  pinMode(${bp.relay}, OUTPUT);\n  digitalWrite(${bp.relay}, HIGH);`);
 
-  const vRef=bp.logic==="3.3V"?"3.3f":"5.0f";
-  const midV=bp.logic==="3.3V"?"1.65f":"2.5f";
+  const vRef=bp.logic==="3.3V"?"3.3f":"5.0f",midV=bp.logic==="3.3V"?"1.65f":"2.5f";
   if(hasPh){mL.push(`  float ph = 7.0f + ((${midV} - (analogRead(${bp.ph}) * (${vRef} / ${bp.adcMax}.0f))) / 0.18f);`);aC.push("(ph < 6.5f || ph > 8.5f)");dA.push('String("pH:") + String(ph, 1)');}
   if(hasTds){mL.push(`  int tds = (int)((analogRead(${bp.tds}) * (${vRef} / ${bp.adcMax}.0f)) * 500.0f);`);aC.push("(tds > 500)");dA.push('String("TDS:") + String(tds)');}
   if(hasTurb){mL.push(`  int clr = map(constrain(analogRead(${bp.turb}), 0, ${bp.adcMax}), 0, ${bp.adcMax}, 0, 100);`);aC.push("(clr < 45)");dB.push('String("Clr:") + String(clr) + "%"');}
@@ -1038,8 +1079,7 @@ function assignWiringRows(parts,roleFor){
     if(["ir_sensor","sound","hall"].includes(p.id)){rows.push([p.name,"VCC / GND / DO",`${bp.logic} / GND / ${bp.ir}`,note]);return;}
     if(p.id==="relay"||p.id==="relay_3v"){rows.push([p.name,"VCC / GND / IN",`${p.v===5?"5V":bp.logic} / GND / ${bp.relay}`,note]);return;}
     const pin=fallbackPins.find(x=>!used.includes(x))||fallbackPins[fi++%fallbackPins.length];
-    used.push(pin);
-    rows.push([p.name,"VCC / GND / SIG",`${p.v===5?"5V":bp.logic} / GND / ${pin}`,note]);
+    used.push(pin);rows.push([p.name,"VCC / GND / SIG",`${p.v===5?"5V":bp.logic} / GND / ${pin}`,note]);
   });
   if(!rows.length)rows.push([bp.name,"USB / Power","5V / GND","Controller"]);
   return rows;
@@ -1061,7 +1101,7 @@ function renderTopicMissions(){
   document.getElementById("topicStatusPill").textContent=`3 Builds Ready for "${activeTopicText}"`;
 }
 
-/* ===================== BUILT-IN PROJECTS (CLEAN ARDUINO CODE, NO BRAND/COPYRIGHT COMMENTS) ===================== */
+/* ===================== BUILT-IN PROJECTS ===================== */
 const PROJECTS=[
   {id:"water_esp32_3v",tier:4,domain:"Water Quality (3.3V Safe)",title:"ESP32 Aquarium & Water Purity Guardian (TDS + Temp)",desc:"Checks water purity (TDS) and water temperature using 3.3V-safe sensors and sends alerts to your phone.",simple:"Dip the waterproof temperature probe and TDS purity probe into an aquarium or glass of water. Both work at 3.3V on ESP32—if water gets too warm or impure, it alerts your phone.",req:[SLOT.MCU,"tds_sensor","ds18b20",SLOT.DISP],libs:()=>"OneWire + DallasTemperature + LiquidCrystal_I2C",wiring:bp=>[["TDS Water Purity","VCC / GND / A",`${bp.logic} / GND / ${bp.tds}`,"3.3V safe, measures ppm"],["DS18B20 Water Temp","VCC / GND / DATA",`${bp.logic} / GND / ${bp.ds}`,"Waterproof probe (4.7k resistor)"],["Display / Mobile / Serial","Output",`${bp.i2c} or Wi-Fi/USB`,"Live water status"]],code:(m,d,bp)=>m==="mobile"?wrapEsp32MobileCode("Aquarium Water Guardian",{decls:`#include <OneWire.h>\n#include <DallasTemperature.h>\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);`,setup:`  wt.begin();`,loop:`  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${bp.tds}) * (${bp.logic==="3.3V"?"3.3f":"5.0f"} / ${bp.adcMax}.0f)) * 500.0f);`},"tds > 500 || (c != -127.0f && (c > 30.0f || c < 20.0f))",`String("TDS: ") + tds + " ppm | Temp: " + (c == -127.0f ? String("ERR") : String(c, 1) + " C")`):m==="serial"?`#include <OneWire.h>\n#include <DallasTemperature.h>\n\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);\n\nvoid setup() {\n  Serial.begin(115200);\n  wt.begin();\n}\n\nvoid loop() {\n  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${bp.tds}) * (${bp.logic==="3.3V"?"3.3f":"5.0f"} / ${bp.adcMax}.0f)) * 500.0f);\n  Serial.print(F("TDS: ")); Serial.print(tds);\n  Serial.print(F(" ppm | Temp: "));\n  if (c == -127.0f) Serial.println(F("ERR")); else { Serial.print(c, 1); Serial.println(F(" C")); }\n  delay(1000);\n}`:`#include <OneWire.h>\n#include <DallasTemperature.h>\n${makeLcdHeader(m)}\n\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);\n\nvoid setup() {\n  wt.begin();\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${bp.tds}) * (${bp.logic==="3.3V"?"3.3f":"5.0f"} / ${bp.adcMax}.0f)) * 500.0f);\n  lcd.setCursor(0, 0); lcd.print(F("TDS: ")); lcd.print(tds); lcd.print(F(" ppm   "));\n  lcd.setCursor(0, 1); lcd.print(F("TEMP: "));\n  if (c == -127.0f) lcd.print(F("ERR    ")); else { lcd.print(c, 1); lcd.print(F(" C   ")); }\n  delay(1000);\n}`},
   {id:"water_quality_lab",tier:4,domain:"Water Quality (pH + TDS)",title:"Full Drinking Water Lab (pH + TDS)",desc:"Tests acidity (pH) and dissolved solids (TDS) and shows whether the sample is in the typical safe range.",simple:"Dip both probes into a water sample. Calibrate the pH neutral offset with pH 7 buffer solution; readings between 6.5-8.5 pH and under 500 ppm TDS are labeled SAFE.",req:[SLOT.MCU,SLOT.PH,"tds_sensor",SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["pH Sensor","VCC / GND / Po",`${bp.logic==="3.3V"?"3.3V (use Gravity V2)":"5V"} / GND / ${bp.ph}`,"pH 6.5-8.5 typical safe range"],["TDS Purity Sensor","VCC / GND / A",`${bp.logic} / GND / ${bp.tds}`,"Dissolved solids (ppm)"],["Display / Mobile / Serial","Output",`${bp.i2c} or USB/Wi-Fi`,"Shows SAFE or CHECK"]],code:(m,d,bp)=>{const vR=bp.logic==="3.3V"?"3.3f":"5.0f",mid=bp.logic==="3.3V"?"1.65f":"2.5f";const readLine=`float ph = 7.0f + ((${mid} - (analogRead(${bp.ph}) * (${vR} / ${bp.adcMax}.0f))) / 0.18f); // calibrate offset\n  int tds = (int)((analogRead(${bp.tds}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);\n  bool unsafe = (ph < 6.5f || ph > 8.5f || tds > 500);`;return m==="mobile"?wrapEsp32MobileCode("Drinking Water Lab",{loop:`  ${readLine}`},"unsafe",`String("pH: ") + String(ph, 1) + " | TDS: " + tds + (unsafe ? " CHECK WATER" : " SAFE")`):m==="serial"?`void setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  ${readLine}\n  Serial.print(F("pH: ")); Serial.print(ph, 1);\n  Serial.print(F(" | TDS: ")); Serial.print(tds);\n  Serial.println(unsafe ? F(" | CHECK WATER") : F(" | SAFE"));\n  delay(1000);\n}`:`${makeLcdHeader(m)}\n\nvoid setup() {\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  ${readLine}\n  lcd.setCursor(0, 0); lcd.print(F("pH:")); lcd.print(ph, 1); lcd.print(F(" TDS:")); lcd.print(tds); lcd.print(F("  "));\n  lcd.setCursor(0, 1); lcd.print(unsafe ? F("STATUS: CHECK!  ") : F("STATUS: SAFE    "));\n  delay(1000);\n}`;}},
@@ -1121,8 +1161,7 @@ function renderSearch(){
   const q=(document.getElementById("compSearch").value||"").trim().toLowerCase();
   const m=COMPONENTS.filter(c=>!q||c.name.toLowerCase().includes(q)||c.cat.toLowerCase().includes(q)||String(c.price).includes(q)||(c.price===0&&"free".includes(q)));
   document.getElementById("searchResults").innerHTML=m.length?m.map(c=>{
-    const s=selectedKit.has(c.id),warn=s&&is5vBlockedOnEsp(c),hint=!s&&is5vBlockedOnEsp(c);
-    const sw=SWAP_3V[c.id]?.to?getComp(SWAP_3V[c.id].to):null;
+    const s=selectedKit.has(c.id),warn=s&&is5vBlockedOnEsp(c),hint=!s&&is5vBlockedOnEsp(c),sw=SWAP_3V[c.id]?.to?getComp(SWAP_3V[c.id].to):null;
     return `<div class="search-item ${s?"selected":""} ${warn?"v-warn":""}"><div><div class="sname">${escHtml(c.name)} ${warn?`<span class="v5-tag">5V!</span>`:hint?`<span class="v5-tag">5V</span>`:""}</div><div class="scat">${c.cat}${c.v===3?" • 3.3V Safe":c.v===5?" • Needs 5V":""}</div></div><div style="display:flex;gap:5px;align-items:center;flex-shrink:0;"><span class="sprice" style="${c.price===0?"color:var(--green);":""}">${fmtPriceTag(c)}</span>${warn&&sw?`<button class="green sm" onclick="swapPart('${c.id}','${sw.id}')">Swap</button>`:""}<button class="sm ${s?"danger":"primary"}" onclick="toggleComp('${c.id}')">${s?"Remove":"+ Add"}</button></div></div>`;
   }).join(""):`<div style="color:var(--muted);font-size:12.5px;padding:8px;">No match — add below with + CUSTOM PART.</div>`;
 }
@@ -1265,13 +1304,16 @@ function makeScriptById(id){
   const style=document.getElementById("scriptStyleSelect")?.value||"detail_what";
   const labels={detail_what:"2-Min What It Does",detail_wiring:"2-Min Wiring & Tech",pitch_1min:"1-Min Pitch",defense:"Judge Defense",hook:"30s Hook"};
   const b=document.getElementById("speechInput");if(b.value.trim())pushUndo(b.value);
-  b.value=buildProjectScript(p,style);document.getElementById("snapTitle").value=`${p.title} (${labels[style]})`;
-  closeModal("blueprintModal");switchTab("speech");populateScriptProjectSelect();document.getElementById("scriptProjectSelect").value=id;analyzeSpeech();toast(`Created "${labels[style]}" script`);
+  b.value=buildProjectScript(p,style);lastAcceptedSpeechText=b.value;
+  document.getElementById("snapTitle").value=`${p.title} (${labels[style]})`;
+  closeModal("blueprintModal");switchTab("speech");populateScriptProjectSelect();document.getElementById("scriptProjectSelect").value=id;analyzeSpeech();
+  const wc=countWords(b.value),limNote=wordLimit>0?(wc>wordLimit?` (${wc}/${wordLimit} words — over by ${wc-wordLimit})`:` (${wc}/${wordLimit} words)`):"";
+  toast(`Created "${labels[style]}" script${limNote}`);
 }
 function makeScriptFromProject(){if(activeProjectId)makeScriptById(activeProjectId);}
 function makeScriptFromDropdown(){const id=document.getElementById("scriptProjectSelect").value;if(!id)return toast("Choose a project first!");makeScriptById(id);}
 
-/* ===================== ERROR SOLVER & SPEECH STUDIO ===================== */
+/* ===================== ERROR SOLVER ===================== */
 function quickSymptom(t){document.getElementById("errorInput").value=t;solveArduinoError();}
 function solveArduinoError(){
   const r=(document.getElementById("errorInput").value||"").toLowerCase(),out=document.getElementById("solverResult");if(!r){out.innerHTML="";return;}
@@ -1285,6 +1327,127 @@ function solveArduinoError(){
   out.innerHTML=`<div class="solver-out"><strong style="color:var(--green);">FIX: ${escHtml(t)}</strong><ol style="padding-left:18px;margin-top:4px;">${st.map(s=>`<li>${escHtml(s)}</li>`).join("")}</ol></div>`;
 }
 
+/* ===================== WORD COUNT LIMIT & SPEECH STUDIO ===================== */
+const savedWL=safeGet(WL_KEY,{limit:0,lock:false});
+let wordLimit=Number(savedWL.limit)||0,wordLimitLock=Boolean(savedWL.lock),lastAcceptedSpeechText="";
+const countWords=txt=>(txt&&txt.trim())?txt.trim().split(/\s+/).length:0;
+function trimToWords(txt,limit){
+  if(!limit||limit<=0)return txt;
+  const re=/\S+/g;let m,c=0;
+  while((m=re.exec(txt))!==null){c++;if(c===limit)return txt.slice(0,m.index+m[0].length);}
+  return txt;
+}
+function persistWordLimit(){safeSet(WL_KEY,{limit:wordLimit,lock:wordLimitLock});}
+function syncWordLimitControls(){
+  const sel=document.getElementById("wordLimitPreset"),inp=document.getElementById("wordLimitInput"),lk=document.getElementById("wordLimitLock");
+  if(!sel||!inp)return;
+  lk.checked=wordLimitLock;
+  if(wordLimit<=0){inp.value="";sel.value="";}
+  else{
+    inp.value=String(wordLimit);
+    const hasOpt=[...sel.options].some(o=>o.value===String(wordLimit));
+    sel.value=hasOpt?String(wordLimit):"custom";
+  }
+  document.querySelectorAll(".wl-chip").forEach(btn=>btn.classList.toggle("active",Number(btn.dataset.wl)===wordLimit));
+}
+function onWordLimitPresetChange(){
+  const val=document.getElementById("wordLimitPreset").value;
+  if(val==="custom"){document.getElementById("wordLimitInput").focus();return;}
+  wordLimit=val?Math.max(1,parseInt(val,10)||0):0;
+  persistWordLimit();syncWordLimitControls();analyzeSpeech();
+  toast(wordLimit>0?`Word limit set to ${wordLimit} words`:"Word limit cleared");
+}
+function onWordLimitInputChange(){
+  const raw=(document.getElementById("wordLimitInput").value||"").trim();
+  const n=parseInt(raw,10);
+  wordLimit=(!raw||isNaN(n)||n<=0)?0:Math.min(50000,n);
+  persistWordLimit();
+  const sel=document.getElementById("wordLimitPreset");
+  if(wordLimit<=0)sel.value="";
+  else sel.value=[...sel.options].some(o=>o.value===String(wordLimit))?String(wordLimit):"custom";
+  document.querySelectorAll(".wl-chip").forEach(btn=>btn.classList.toggle("active",Number(btn.dataset.wl)===wordLimit));
+  analyzeSpeech();
+}
+function setQuickWordLimit(n){
+  wordLimit=n;persistWordLimit();syncWordLimitControls();analyzeSpeech();
+  toast(`Word limit set to ${n} words`);
+}
+function clearWordLimit(){
+  wordLimit=0;persistWordLimit();syncWordLimitControls();analyzeSpeech();
+  toast("Word limit cleared");
+}
+function toggleWordLimitLock(){
+  wordLimitLock=document.getElementById("wordLimitLock").checked;
+  persistWordLimit();analyzeSpeech();
+  if(wordLimitLock&&wordLimit>0)toast(`Strict lock ON (${wordLimit} words)`);
+}
+function trimDraftToLimit(){
+  if(wordLimit<=0)return;
+  const b=document.getElementById("speechInput");
+  if(countWords(b.value)<=wordLimit)return;
+  pushUndo(b.value);
+  b.value=trimToWords(b.value,wordLimit);
+  lastAcceptedSpeechText=b.value;
+  analyzeSpeech();
+  toast(`Trimmed draft to ${wordLimit} words (Undo available)`);
+}
+function onSpeechInput(){
+  const b=document.getElementById("speechInput"),cur=b.value,wc=countWords(cur),prevWc=countWords(lastAcceptedSpeechText);
+  if(wordLimitLock&&wordLimit>0&&wc>wordLimit){
+    if(prevWc<=wordLimit){
+      b.value=trimToWords(cur,wordLimit);
+      toast(`Word limit reached (${wordLimit} words)`);
+    }else if(wc>prevWc){
+      b.value=lastAcceptedSpeechText;
+      toast(`Over ${wordLimit}-word limit — delete words or click Trim to Limit`);
+    }
+  }
+  lastAcceptedSpeechText=b.value;
+  analyzeSpeech();
+}
+function updateWordLimitUI(wc){
+  const box=document.getElementById("wordLimitBox"),track=document.getElementById("wordLimitTrack"),fill=document.getElementById("wordLimitFill"),status=document.getElementById("wordLimitStatus"),pill=document.getElementById("wordLimitPill"),trimBtn=document.getElementById("trimLimitBtn"),ta=document.getElementById("speechInput"),stBox=document.getElementById("stWordsBox"),stVal=document.getElementById("stWords"),stLbl=document.getElementById("stWordsLbl");
+  if(!box)return;
+  box.classList.remove("near","over");ta.classList.remove("over");stBox.classList.remove("near","over");
+  if(wordLimit<=0){
+    track.style.display="none";trimBtn.style.display="none";
+    status.textContent="No word limit set — pick a preset or type any number.";
+    pill.textContent="UNLIMITED";pill.className="pill";
+    stVal.textContent=wc;stLbl.textContent="Words";
+    return;
+  }
+  track.style.display="block";
+  const pct=Math.min(100,Math.round((wc/wordLimit)*100));
+  const diff=wordLimit-wc;
+  fill.style.width=pct+"%";
+  stVal.textContent=`${wc}/${wordLimit}`;stLbl.textContent="Words / Limit";
+  if(diff<0){
+    const over=Math.abs(diff);
+    box.classList.add("over");ta.classList.add("over");stBox.classList.add("over");
+    fill.style.background="var(--red)";
+    status.textContent=`Over limit by ${over} word${over===1?"":"s"} (${wc} / ${wordLimit}).`;
+    pill.textContent=`+${over} OVER`;pill.className="pill red";
+    trimBtn.style.display="inline-block";
+  }else if(diff===0){
+    box.classList.add("near");stBox.classList.add("near");
+    fill.style.background="var(--green)";
+    status.textContent=`Exact match: ${wc} / ${wordLimit} words.`;
+    pill.textContent="AT LIMIT";pill.className="pill green";
+    trimBtn.style.display="none";
+  }else if(pct>=90){
+    box.classList.add("near");stBox.classList.add("near");
+    fill.style.background="var(--amber)";
+    status.textContent=`Close to limit: ${diff} word${diff===1?"":"s"} left (${wc} / ${wordLimit}).`;
+    pill.textContent=`${diff} LEFT`;pill.className="pill amber";
+    trimBtn.style.display="none";
+  }else{
+    fill.style.background="var(--cyan)";
+    status.textContent=`${diff} word${diff===1?"":"s"} remaining (${pct}% of ${wordLimit}).`;
+    pill.textContent=`${diff} LEFT`;pill.className="pill cyan";
+    trimBtn.style.display="none";
+  }
+}
+
 const F_MAP={"basically":"","literally":"","actually":"","honestly":"","kind of":"","sort of":"","you know":"","um":"","uh":"","in order to":"to","due to the fact that":"because"};
 const L_MAP={"utilize":"use","implement":"build","facilitate":"help","demonstrate":"show","approximately":"about","furthermore":"also","consequently":"so","methodology":"method"};
 const A_MAP={"delve into":"explore","delve":"explore","in today's fast-paced world":"today","ever-evolving landscape":"changing world","testament to":"proof of","tapestry":"mix","game-changer":"breakthrough","it is important to note that":"note that","in conclusion":"finally","leverage":"use","seamless":"smooth","pivotal":"key"};
@@ -1294,18 +1457,19 @@ let undoStk=[],xrayMode=false;
 const SAMPLES={messy:`In today's fast-paced world, it is important to note that robotics is basically a pivotal game-changer. Honestly, when students utilize microcontrollers, they can literally delve into a tapestry of methodology. In conclusion, robotics is a testament to hands-on learning.`,debate:`Honorable judges, schools should teach hands-on robotics in science classes. First, studies show students who build real models remember more math and physics. Second, building teaches how technology works. Opponents argue labs cost too much, however an Arduino or ESP32 is affordable compared to many textbooks. Therefore, we urge a vote for the affirmative.`};
 const pushUndo=t=>{if(!undoStk.length||undoStk[undoStk.length-1]!==t){undoStk.push(t);if(undoStk.length>25)undoStk.shift();}};
 const cleanSp=t=>t.replace(/[ \t]{2,}/g," ").replace(/ ([.,!?;:])/g,"$1").replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase()).trim();
-function undoDraft(){if(!undoStk.length)return toast("Nothing to undo.");document.getElementById("speechInput").value=undoStk.pop();analyzeSpeech();}
-function newBlankEssay(){const b=document.getElementById("speechInput");if(b.value.trim())pushUndo(b.value);b.value="";document.getElementById("snapTitle").value="";if(xrayMode)toggleXrayView();b.focus();analyzeSpeech();}
-function loadSample(k){const b=document.getElementById("speechInput");if(b.value.trim())pushUndo(b.value);b.value=SAMPLES[k];document.getElementById("snapTitle").value=k==="debate"?"Robotics Debate":"Messy Sample";analyzeSpeech();}
-function fixCategory(c){const b=document.getElementById("speechInput");pushUndo(b.value);const m=c==="filler"?F_MAP:c==="long"?L_MAP:A_MAP,re=c==="filler"?RE_F:c==="long"?RE_L:RE_A;let n=0;b.value=cleanSp(b.value.replace(re,x=>{n++;return m[x.toLowerCase()]??x;}));analyzeSpeech();toast(`Fixed ${n}`);}
-function autoPolishAll(){const b=document.getElementById("speechInput");pushUndo(b.value);let n=0;b.value=cleanSp(b.value.replace(RE_ALL,x=>{n++;return ALL_D[x.toLowerCase()]??x;}));analyzeSpeech();toast(`Polished ${n}`);}
-function fixSingleTerm(t){const b=document.getElementById("speechInput");pushUndo(b.value);b.value=cleanSp(b.value.replace(new RegExp("\\b"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),ALL_D[t.toLowerCase()]??""));analyzeSpeech();}
+function undoDraft(){if(!undoStk.length)return toast("Nothing to undo.");const b=document.getElementById("speechInput");b.value=undoStk.pop();lastAcceptedSpeechText=b.value;analyzeSpeech();}
+function newBlankEssay(){const b=document.getElementById("speechInput");if(b.value.trim())pushUndo(b.value);b.value="";lastAcceptedSpeechText="";document.getElementById("snapTitle").value="";if(xrayMode)toggleXrayView();b.focus();analyzeSpeech();}
+function loadSample(k){const b=document.getElementById("speechInput");if(b.value.trim())pushUndo(b.value);b.value=SAMPLES[k];lastAcceptedSpeechText=b.value;document.getElementById("snapTitle").value=k==="debate"?"Robotics Debate":"Messy Sample";analyzeSpeech();}
+function fixCategory(c){const b=document.getElementById("speechInput");pushUndo(b.value);const m=c==="filler"?F_MAP:c==="long"?L_MAP:A_MAP,re=c==="filler"?RE_F:c==="long"?RE_L:RE_A;let n=0;b.value=cleanSp(b.value.replace(re,x=>{n++;return m[x.toLowerCase()]??x;}));lastAcceptedSpeechText=b.value;analyzeSpeech();toast(`Fixed ${n}`);}
+function autoPolishAll(){const b=document.getElementById("speechInput");pushUndo(b.value);let n=0;b.value=cleanSp(b.value.replace(RE_ALL,x=>{n++;return ALL_D[x.toLowerCase()]??x;}));lastAcceptedSpeechText=b.value;analyzeSpeech();toast(`Polished ${n}`);}
+function fixSingleTerm(t){const b=document.getElementById("speechInput");pushUndo(b.value);b.value=cleanSp(b.value.replace(new RegExp("\\b"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),ALL_D[t.toLowerCase()]??""));lastAcceptedSpeechText=b.value;analyzeSpeech();}
 function toggleXrayView(){xrayMode=!xrayMode;document.getElementById("speechInput").style.display=xrayMode?"none":"block";document.getElementById("xrayView").style.display=xrayMode?"block":"none";document.getElementById("xrayLegend").style.display=xrayMode?"block":"none";document.getElementById("xrayToggleBtn").textContent=xrayMode?"Editor":"X-Ray: OFF";if(xrayMode)renderXray(document.getElementById("speechInput").value);}
 function renderXray(txt){const el=document.getElementById("xrayView");el.innerHTML=txt.trim()?escHtml(txt).replace(RE_ALL,m=>{const k=m.toLowerCase(),c=A_MAP[k]!==undefined?"hl-ai":F_MAP[k]!==undefined?"hl-filler":"hl-long";return `<span class="hl ${c}" onclick="fixSingleTerm('${m.replace(/'/g,"\\'")}')">${m}</span>`;}):`<span style="color:var(--muted);">Write something first.</span>`;}
 function analyzeSpeech(){
   const txt=document.getElementById("speechInput").value||"",wpm=parseInt(document.getElementById("wpmSlider").value,10)||135;document.getElementById("wpmVal").textContent=wpm;
   const words=txt.trim()?txt.trim().split(/\s+/):[],wc=words.length,sec=Math.round((wc/wpm)*60);
-  document.getElementById("stWords").textContent=wc;document.getElementById("stTime").textContent=`${Math.floor(sec/60)}:${sec%60<10?"0":""}${sec%60}`;
+  updateWordLimitUI(wc);
+  document.getElementById("stTime").textContent=`${Math.floor(sec/60)}:${sec%60<10?"0":""}${sec%60}`;
   const sents=txt.split(/[.!?]+/).map(s=>s.trim()).filter(Boolean),sL=sents.map(s=>s.split(/\s+/).filter(Boolean).length),avg=sL.length?sL.reduce((a,b)=>a+b,0)/sL.length:0;
   document.getElementById("stAvgLen").textContent=avg.toFixed(1);
   const aH=txt.match(RE_A)||[],fH=txt.match(RE_F)||[],lH=txt.match(RE_L)||[];
@@ -1330,14 +1494,15 @@ function analyzeSpeech(){
   document.getElementById("debateGrade").textContent=gr;document.getElementById("debateScoreNum").textContent=`${dT}/100`;
   [["dEvidence","bdEvidence",sE],["dOrg","bdOrg",sO],["dStyle","bdStyle",sS],["dRebuttal","bdRebuttal",sR]].forEach(([t,b,v])=>{document.getElementById(t).textContent=`${v}/25`;document.getElementById(b).style.width=(v*4)+"%";});
   document.getElementById("debateFitPill").textContent=sec<45?"30s Hook":sec<=90?"1-Min":sec<=160?"2-Min":"3+ Min";
-  const tips=[];if(wc<25)tips.push("Write 3+ sentences for grading.");else{if(sE<16)tips.push("Add a number or example.");if(sO<16)tips.push("Use First / Second / Third.");if(sR<16)tips.push("Answer a possible judge question.");if(!tips.length)tips.push("Great script — practice in Teleprompter.");}
+  const tips=[];if(wordLimit>0&&wc>wordLimit)tips.push(`Trim ${wc-wordLimit} word${wc-wordLimit===1?"":"s"} to fit your ${wordLimit}-word limit.`);
+  if(wc<25)tips.push("Write 3+ sentences for grading.");else{if(sE<16)tips.push("Add a number or example.");if(sO<16)tips.push("Use First / Second / Third.");if(sR<16)tips.push("Answer a possible judge question.");if(tips.length===0)tips.push("Great script — practice in Teleprompter.");}
   document.getElementById("judgeTips").innerHTML=tips.map(t=>`<li>${escHtml(t)}</li>`).join("");
   if(xrayMode)renderXray(txt);window._lastScores={clarity:cl,debateTotal:dT,grade:gr};
 }
 
 const LOG_KEY="jarvis_omni_date_log_v6",getHistory=()=>safeGet(LOG_KEY,[]);
 function saveSnapshot(){const txt=document.getElementById("speechInput").value.trim();if(!txt)return toast("Write something first.");analyzeSpeech();const s=window._lastScores,title=document.getElementById("snapTitle").value.trim()||"Untitled",date=document.getElementById("snapDate").value||new Date().toISOString().slice(0,10);const log=getHistory();log.push({id:Date.now(),date,title,debate:s.debateTotal,clarity:s.clarity,grade:s.grade,text:txt});log.sort((a,b)=>a.date.localeCompare(b.date));safeSet(LOG_KEY,log);renderHistory();toast(`Saved "${title}"`);}
-function loadSnapshot(id){const i=getHistory().find(x=>x.id===id);if(!i)return;document.getElementById("speechInput").value=i.text;document.getElementById("snapTitle").value=i.title;document.getElementById("snapDate").value=i.date;analyzeSpeech();}
+function loadSnapshot(id){const i=getHistory().find(x=>x.id===id);if(!i)return;const b=document.getElementById("speechInput");b.value=i.text;lastAcceptedSpeechText=i.text;document.getElementById("snapTitle").value=i.title;document.getElementById("snapDate").value=i.date;analyzeSpeech();}
 function deleteSnapshot(id){safeSet(LOG_KEY,getHistory().filter(x=>x.id!==id));renderHistory();}
 function clearHistory(){safeSet(LOG_KEY,[]);renderHistory();}
 function renderHistory(){
@@ -1359,7 +1524,8 @@ function toggleTpPlay(){if(tpPlay)return stopTeleprompter();tpPlay=true;document
 document.addEventListener("DOMContentLoaded",()=>{
   const today=new Date().toISOString().slice(0,10);
   document.getElementById("snapDate").value=today;document.getElementById("roboModelDate").value=today;
-  document.getElementById("speechInput").value=SAMPLES.messy;
+  const b=document.getElementById("speechInput");b.value=SAMPLES.messy;lastAcceptedSpeechText=b.value;
+  syncWordLimitControls();
   const savedIdea=safeGet(OWN_IDEA_KEY,"");
   if(savedIdea){document.getElementById("ownIdeaInput").value=savedIdea;renderOwnIdeaResult(savedIdea);}
   renderTopicQuickChips();renderRobotics();renderRoboticsModels();populateScriptProjectSelect();analyzeSpeech();renderHistory();

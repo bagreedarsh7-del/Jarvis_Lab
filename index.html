@@ -119,6 +119,7 @@ button.sm{padding:4px 9px;font-size:12px}
 .script-builder-bar .input{width:auto;flex:1;min-width:150px;padding:6px 9px;font-size:12.5px}
 .word-limit-box{margin-bottom:10px;padding:10px 12px;border-radius:10px;background:#071426;border:1px solid #1e3f6e}
 .word-limit-box.near{border-color:var(--amber);background:#1b1507}
+.word-limit-box.exact{border-color:var(--green);background:#071f18}
 .word-limit-box.over{border-color:var(--red);background:#240c16}
 .wl-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .wl-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
@@ -136,6 +137,7 @@ textarea.draft-box.over{border-color:var(--red)}
 .stat-box{background:#071122;border:1px solid #183052;border-radius:9px;padding:7px 9px;text-align:center}
 .stat-box.over{border-color:var(--red);background:#240c16}.stat-box.over .val{color:var(--red)}
 .stat-box.near{border-color:var(--amber);background:#1b1507}.stat-box.near .val{color:var(--amber)}
+.stat-box.exact{border-color:var(--green);background:#071f18}.stat-box.exact .val{color:var(--green)}
 .stat-box .val{font-size:16px;font-weight:800;font-family:var(--mono);color:var(--cyan)}.stat-box .lbl{font-size:11px;color:var(--muted)}
 .meter-bar-wrap{margin-bottom:8px}.meter-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;color:var(--muted)}
 .meter-track{height:7px;background:#07101f;border-radius:99px;overflow:hidden;border:1px solid #193152}.meter-fill{height:100%;border-radius:99px;transition:width .25s}
@@ -275,7 +277,7 @@ table.wire-table th{color:var(--cyan);font-family:var(--mono);font-size:11.5px;t
     <div class="tier-bar">
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <span style="font-size:11.5px;color:var(--cyan);font-family:var(--mono);">LEVEL:</span>
-        <button class="tier-btn active" id="tf-all" onclick="setTierFilter('all')">All (25)</button>
+        <button class="tier-btn active" id="tf-all" onclick="setTierFilter('all')">All</button>
         <button class="tier-btn" id="tf-1" onclick="setTierFilter('1')">T1 Beginner</button>
         <button class="tier-btn" id="tf-2" onclick="setTierFilter('2')">T2 Smart</button>
         <button class="tier-btn" id="tf-3" onclick="setTierFilter('3')">T3 Advanced</button>
@@ -344,7 +346,7 @@ table.wire-table th{color:var(--cyan);font-family:var(--mono);font-size:11.5px;t
           <button class="green sm" onclick="makeScriptFromDropdown()">🎙️ Make a Script</button>
         </div>
 
-        <!-- WORD COUNT LIMIT BLOCK -->
+        <!-- AUTO-ADAPTIVE WORD COUNT LIMIT BLOCK -->
         <div class="word-limit-box" id="wordLimitBox">
           <div class="wl-row">
             <div class="wl-controls">
@@ -372,14 +374,15 @@ table.wire-table th{color:var(--cyan);font-family:var(--mono);font-size:11.5px;t
               <label style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;cursor:pointer;" title="Stop new words from being added past the limit">
                 <input type="checkbox" id="wordLimitLock" onchange="toggleWordLimitLock()" /> Strict lock
               </label>
-              <button class="danger sm" id="trimLimitBtn" style="display:none;" onclick="trimDraftToLimit()">Trim to Limit</button>
+              <button class="cyan sm" id="fitLimitBtn" style="display:none;" onclick="applyWordLimitNow(true)">✨ Fit to Limit</button>
+              <button class="danger sm" id="trimLimitBtn" style="display:none;" onclick="trimDraftToLimit()">Trim</button>
             </div>
           </div>
           <div class="meter-track" id="wordLimitTrack" style="margin-top:8px;display:none;">
             <div class="meter-fill" id="wordLimitFill" style="width:0%;background:var(--cyan);"></div>
           </div>
           <div class="wl-meta">
-            <span id="wordLimitStatus">No word limit set — pick a preset or type any number.</span>
+            <span id="wordLimitStatus">No word limit set — pick a preset or type any number to auto-fit your script/essay.</span>
             <span id="wordLimitPill" class="pill" style="padding:2px 8px;font-size:11px;">UNLIMITED</span>
           </div>
         </div>
@@ -755,69 +758,24 @@ function openArchitectModal(){
 /* ===================== BOARD PROFILES & DYNAMIC PIN ALLOCATOR ===================== */
 function getBoardProfile(){
   if(selectedKit.has("esp32")&&!selectedKit.has("uno")&&!selectedKit.has("nano")&&!selectedKit.has("mega"))
-    return {
-      id:"esp32",name:"ESP32 DevKit",logic:"3.3V",i2c:"GPIO 21 (SDA) / GPIO 22 (SCL)",
-      trig:16,echo:17,servo:13,dht:4,ds:19,buzz:18,relay:26,ir:27,pir:14,flame:23,rain:25,led:2,
-      mPins:[25,26,27,14],mPwm:[32,33],
-      analogPool:[32,33,34,35,36,39],digitalPool:[4,13,14,16,17,18,19,23,25,26,27],
-      adcMax:4095,servoInc:"#include <ESP32Servo.h>",servoLib:"ESP32Servo",
-      banner:"BOARD: ESP32 (3.3V logic) — Analog sensors use ADC1 (GPIO 32-39) so Wi-Fi stays active, and strapping pins are avoided."
-    };
+    return {id:"esp32",name:"ESP32 DevKit",logic:"3.3V",i2c:"GPIO 21 (SDA) / GPIO 22 (SCL)",trig:16,echo:17,servo:13,dht:4,ds:19,buzz:18,relay:26,ir:27,pir:14,flame:23,rain:25,led:2,mPins:[25,26,27,14],mPwm:[32,33],analogPool:[32,33,34,35,36,39],digitalPool:[4,13,14,16,17,18,19,23,25,26,27],adcMax:4095,servoInc:"#include <ESP32Servo.h>",servoLib:"ESP32Servo",banner:"BOARD: ESP32 (3.3V logic) — Analog sensors use ADC1 (GPIO 32-39) so Wi-Fi stays active, and strapping pins are avoided."};
   if(selectedKit.has("esp8266")&&!selectedKit.has("uno")&&!selectedKit.has("nano")&&!selectedKit.has("mega"))
-    return {
-      id:"esp8266",name:"NodeMCU ESP8266",logic:"3.3V",i2c:"D2 (SDA) / D1 (SCL)",
-      trig:"D5",echo:"D6",servo:"D7",dht:"D4",ds:"D3",buzz:"D8",relay:"D0",ir:"D3",pir:"D3",flame:"D5",rain:"D6",led:"LED_BUILTIN",
-      mPins:["D0","D1","D2","D3"],mPwm:["D5","D6"],
-      analogPool:["A0"],digitalPool:["D0","D3","D4","D5","D6","D7","D8"],
-      adcMax:1023,servoInc:"#include <Servo.h>",servoLib:"Servo",
-      banner:"BOARD: NodeMCU ESP8266 (3.3V logic) — Only 1 analog pin (A0); use an ADS1115 ADC or ESP32 for multiple analog sensors."
-    };
+    return {id:"esp8266",name:"NodeMCU ESP8266",logic:"3.3V",i2c:"D2 (SDA) / D1 (SCL)",trig:"D5",echo:"D6",servo:"D7",dht:"D4",ds:"D3",buzz:"D8",relay:"D0",ir:"D3",pir:"D3",flame:"D5",rain:"D6",led:"LED_BUILTIN",mPins:["D0","D1","D2","D3"],mPwm:["D5","D6"],analogPool:["A0"],digitalPool:["D0","D3","D4","D5","D6","D7","D8"],adcMax:1023,servoInc:"#include <Servo.h>",servoLib:"Servo",banner:"BOARD: NodeMCU ESP8266 (3.3V logic) — Only 1 analog pin (A0); use an ADS1115 ADC or ESP32 for multiple analog sensors."};
   if(selectedKit.has("mega")&&!selectedKit.has("uno")&&!selectedKit.has("nano"))
-    return {
-      id:"mega",name:"Arduino Mega 2560",logic:"5V",i2c:"D20 (SDA) / D21 (SCL)",
-      trig:9,echo:10,servo:6,dht:7,ds:11,buzz:8,relay:4,ir:3,pir:2,flame:12,rain:14,led:13,
-      mPins:[2,3,4,7],mPwm:[5,6],
-      analogPool:["A0","A1","A2","A3","A4","A5","A6","A7"],digitalPool:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],
-      adcMax:1023,servoInc:"#include <Servo.h>",servoLib:"Servo",
-      banner:"BOARD: Arduino Mega 2560 (5V) — Dedicated I2C on D20/D21 and 8+ analog pins."
-    };
-  return {
-    id:"uno",name:selectedKit.has("nano")?"Arduino Nano V3":"Arduino Uno R3",logic:"5V",i2c:"A4 (SDA) / A5 (SCL)",
-    trig:9,echo:10,servo:6,dht:7,ds:11,buzz:8,relay:4,ir:3,pir:2,flame:12,rain:13,led:13,
-    mPins:[2,3,4,7],mPwm:[5,6],
-    analogPool:["A0","A1","A2","A3"],digitalPool:[2,3,4,5,6,7,8,9,10,11,12,13],
-    adcMax:1023,servoInc:"#include <Servo.h>",servoLib:"Servo",
-    banner:"BOARD: Arduino Uno/Nano (5V) — A4/A5 reserved for I2C; dynamic pin allocator assigns unique pins from A0-A3 & D2-D13."
-  };
+    return {id:"mega",name:"Arduino Mega 2560",logic:"5V",i2c:"D20 (SDA) / D21 (SCL)",trig:9,echo:10,servo:6,dht:7,ds:11,buzz:8,relay:4,ir:3,pir:2,flame:12,rain:14,led:13,mPins:[2,3,4,7],mPwm:[5,6],analogPool:["A0","A1","A2","A3","A4","A5","A6","A7"],digitalPool:[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],adcMax:1023,servoInc:"#include <Servo.h>",servoLib:"Servo",banner:"BOARD: Arduino Mega 2560 (5V) — Dedicated I2C on D20/D21 and 8+ analog pins."};
+  return {id:"uno",name:selectedKit.has("nano")?"Arduino Nano V3":"Arduino Uno R3",logic:"5V",i2c:"A4 (SDA) / A5 (SCL)",trig:9,echo:10,servo:6,dht:7,ds:11,buzz:8,relay:4,ir:3,pir:2,flame:12,rain:13,led:13,mPins:[2,3,4,7],mPwm:[5,6],analogPool:["A0","A1","A2","A3"],digitalPool:[2,3,4,5,6,7,8,9,10,11,12,13],adcMax:1023,servoInc:"#include <Servo.h>",servoLib:"Servo",banner:"BOARD: Arduino Uno/Nano (5V) — A4/A5 reserved for I2C; dynamic pin allocator assigns unique pins from A0-A3 & D2-D13."};
 }
 
 function allocatePins(parts,bp,lcdMode){
   const used=new Set();
   if(lcdMode==="parallel")[12,11,5,4,3,2].forEach(p=>used.add(String(p)));
   const aPool=[...bp.analogPool],dPool=[...bp.digitalPool];
-  const takeA=()=>{
-    for(const p of aPool){if(!used.has(String(p))){used.add(String(p));return p;}}
-    return null;
-  };
-  const takeD=pref=>{
-    if(pref!==undefined&&!used.has(String(pref))){used.add(String(pref));return pref;}
-    for(const p of dPool){if(!used.has(String(p))){used.add(String(p));return p;}}
-    return bp.digitalPool[0];
-  };
-  const map={},warnings=[];
-  const ids=parts.map(p=>p.id);
-  const has=id=>ids.includes(id);
-
+  const takeA=()=>{for(const p of aPool){if(!used.has(String(p))){used.add(String(p));return p;}}return null;};
+  const takeD=pref=>{if(pref!==undefined&&!used.has(String(pref))){used.add(String(pref));return pref;}for(const p of dPool){if(!used.has(String(p))){used.add(String(p));return p;}}return bp.digitalPool[0];};
+  const map={},warnings=[],ids=parts.map(p=>p.id),has=id=>ids.includes(id);
   [["ph",["ph_sensor","ph_3v"]],["tds",["tds_sensor"]],["turb",["turbidity"]],["soil",["soil"]],["wlvl",["water_level"]],["mq2",["mq2","mq135"]],["ldr",["ldr"]]].forEach(([key,list])=>{
-    if(list.some(has)){
-      const pin=takeA();
-      if(pin===null){
-        map[key]=bp.analogPool[0];
-        warnings.push(`${bp.name} ran out of free analog pins for ${key.toUpperCase()} — add an ADS1115 I2C ADC or switch to ESP32/Mega.`);
-      }else map[key]=pin;
-    }else map[key]=bp.analogPool[0];
+    if(list.some(has)){const pin=takeA();if(pin===null){map[key]=bp.analogPool[0];warnings.push(`${bp.name} ran out of free analog pins for ${key.toUpperCase()} — add an ADS1115 I2C ADC or switch to ESP32/Mega.`);}else map[key]=pin;}else map[key]=bp.analogPool[0];
   });
-
   if(has("ultrasonic")||has("ultrasonic_3v")){map.trig=takeD(bp.trig);map.echo=takeD(bp.echo);}else{map.trig=bp.trig;map.echo=bp.echo;}
   map.servo=(has("servo")||has("mg996r"))?takeD(bp.servo):bp.servo;
   map.dht=has("dht11")?takeD(bp.dht):bp.dht;
@@ -828,8 +786,7 @@ function allocatePins(parts,bp,lcdMode){
   map.flame=has("flame")?takeD(bp.flame):bp.flame;
   map.rain=has("rain")?takeD(bp.rain):bp.rain;
   map.ir=(has("ir_sensor")||has("sound")||has("hall"))?takeD(bp.ir):bp.ir;
-  map.warnings=warnings;
-  map.takeD=takeD;
+  map.warnings=warnings;map.takeD=takeD;
   return map;
 }
 
@@ -838,88 +795,25 @@ const makeLcdInit=m=>m==="parallel"?"  lcd.begin(16, 2);\n  lcd.clear();":(m==="
 const TIER_META={1:{short:"T1 BEGINNER",cls:"tier-1"},2:{short:"T2 SMART",cls:"tier-2"},3:{short:"T3 ADVANCED",cls:"tier-3"},4:{short:"T4 PRO",cls:"tier-4"}};
 const asciiClean=s=>String(s||"").replace(/[^\x20-\x7E]/g,"").replace(/"/g,"'").trim()||"Sensor Project";
 
-/* ===================== HTTPS NTFY MOBILE WRAPPER ===================== */
 function wrapEsp32MobileCode(title,sn,alertCond,summaryExpr){
   const bp=getBoardProfile(),is8266=bp.id==="esp8266",safeTitle=asciiClean(title),topic=getNtfyTopic();
   const rawDecls=String(sn.decls||"").split("\n");
   const extraIncs=rawDecls.filter(l=>l.trim().startsWith("#include")).map(l=>l.trim());
   const otherDecls=rawDecls.filter(l=>!l.trim().startsWith("#include")&&l.trim()).join("\n");
-  const netIncs=is8266
-    ?["#include <ESP8266WiFi.h>","#include <ESP8266WebServer.h>","#include <ESP8266HTTPClient.h>","#include <WiFiClientSecure.h>"]
-    :["#include <WiFi.h>","#include <WebServer.h>","#include <HTTPClient.h>","#include <WiFiClientSecure.h>"];
-  const allIncs=[...new Set([...netIncs,...extraIncs])].join("\n");
-  const srvType=is8266?"ESP8266WebServer":"WebServer";
-  const httpBlock=`  WiFiClientSecure client;\n  client.setInsecure();\n  HTTPClient http;\n  http.begin(client, String("https://ntfy.sh/") + NTFY_TOPIC);`;
-
-  return `${allIncs}
-
-const char* WIFI_SSID = "YOUR_WIFI_NAME";
-const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
-const char* NTFY_TOPIC = "${topic}";
-
-${srvType} server(80);
-String liveStatus = "Starting...";
-unsigned long lastNotify = 0;
-${otherDecls?`\n${otherDecls}\n`:""}
-void sendMobileAlert(String msg) {
-  if (WiFi.status() != WL_CONNECTED || millis() - lastNotify < 15000) return;
-  lastNotify = millis();
-${httpBlock}
-  http.addHeader("Title", "${safeTitle}");
-  http.addHeader("Content-Type", "text/plain");
-  http.POST(msg);
-  http.end();
+  const netIncs=is8266?["#include <ESP8266WiFi.h>","#include <ESP8266WebServer.h>","#include <ESP8266HTTPClient.h>","#include <WiFiClientSecure.h>"]:["#include <WiFi.h>","#include <WebServer.h>","#include <HTTPClient.h>","#include <WiFiClientSecure.h>"];
+  const allIncs=[...new Set([...netIncs,...extraIncs])].join("\n"),srvType=is8266?"ESP8266WebServer":"WebServer";
+  return `${allIncs}\n\nconst char* WIFI_SSID = "YOUR_WIFI_NAME";\nconst char* WIFI_PASS = "YOUR_WIFI_PASSWORD";\nconst char* NTFY_TOPIC = "${topic}";\n\n${srvType} server(80);\nString liveStatus = "Starting...";\nunsigned long lastNotify = 0;\n${otherDecls?`\n${otherDecls}\n`:""}\nvoid sendMobileAlert(String msg) {\n  if (WiFi.status() != WL_CONNECTED || millis() - lastNotify < 15000) return;\n  lastNotify = millis();\n  WiFiClientSecure client;\n  client.setInsecure();\n  HTTPClient http;\n  http.begin(client, String("https://ntfy.sh/") + NTFY_TOPIC);\n  http.addHeader("Title", "${safeTitle}");\n  http.addHeader("Content-Type", "text/plain");\n  http.POST(msg);\n  http.end();\n}\n\nvoid handlePage() {\n  String page = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><meta http-equiv='refresh' content='3'></head>";\n  page += "<body style='background:#050a14;color:#00e5ff;font-family:sans-serif;padding:22px'><h2>${safeTitle}</h2><p style='font-size:20px;color:#fff'>";\n  page += liveStatus + "</p></body></html>";\n  server.send(200, "text/html", page);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n${sn.setup||""}\n  WiFi.begin(WIFI_SSID, WIFI_PASS);\n  while (WiFi.status() != WL_CONNECTED) { delay(400); Serial.print("."); }\n  Serial.println();\n  Serial.print("Phone URL: http://"); Serial.println(WiFi.localIP());\n  server.on("/", handlePage); server.begin();\n  sendMobileAlert("Online: http://" + WiFi.localIP().toString());\n}\n\nvoid loop() {\n  server.handleClient();\n  static unsigned long lastRead = 0;\n  if (millis() - lastRead < 1500) return;\n  lastRead = millis();\n${sn.loop||""}\n  liveStatus = ${summaryExpr};\n  Serial.println(liveStatus);\n  if (${alertCond}) sendMobileAlert("ALERT: " + liveStatus);\n}`;
 }
 
-void handlePage() {
-  String page = "<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><meta http-equiv='refresh' content='3'></head>";
-  page += "<body style='background:#050a14;color:#00e5ff;font-family:sans-serif;padding:22px'><h2>${safeTitle}</h2><p style='font-size:20px;color:#fff'>";
-  page += liveStatus + "</p></body></html>";
-  server.send(200, "text/html", page);
-}
-
-void setup() {
-  Serial.begin(115200);
-${sn.setup||""}
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(400);
-    Serial.print(".");
-  }
-  Serial.println();
-  Serial.print("Phone URL: http://");
-  Serial.println(WiFi.localIP());
-  server.on("/", handlePage);
-  server.begin();
-  sendMobileAlert("Online: http://" + WiFi.localIP().toString());
-}
-
-void loop() {
-  server.handleClient();
-  static unsigned long lastRead = 0;
-  if (millis() - lastRead < 1500) return;
-  lastRead = millis();
-${sn.loop||""}
-  liveStatus = ${summaryExpr};
-  Serial.println(liveStatus);
-  if (${alertCond}) {
-    sendMobileAlert("ALERT: " + liveStatus);
-  }
-}`;
-}
-
-/* ===================== DYNAMIC MULTI-SENSOR STITCHER ===================== */
 function stitchMultiSensorFirmware(topic,title,parts,lcdMode,dbg){
   const bp=getBoardProfile(),has=id=>selectedKit.has(id)||parts.some(p=>p.id===id),safeTitle=asciiClean(title);
   if(has("rpi5")||has("jetson"))return{code:`import time\nfor s in [50, 38, 22, 14]:\n    print(f"${safeTitle}: {s}")\n    time.sleep(0.5)`,libs:"Python 3"};
-  const pm=allocatePins(parts,bp,lcdMode);
-  const mob=lcdMode==="mobile",ser=lcdMode==="serial";
+  const pm=allocatePins(parts,bp,lcdMode),mob=lcdMode==="mobile",ser=lcdMode==="serial";
   const hasLcd=!ser&&!mob&&has("lcd1602"),hasOled=!ser&&!mob&&has("oled");
   const hasServo=has("servo")||has("mg996r"),hasUs=has("ultrasonic")||has("ultrasonic_3v"),hasDht=has("dht11"),hasSoil=has("soil"),hasMq2=has("mq2")||has("mq135"),hasBme=has("bme680"),hasPir=has("pir")||has("pir_3v"),hasIr=has("ir_sensor"),hasLdr=has("ldr"),hasBuzz=has("buzzer"),hasRelay=has("relay")||has("relay_3v");
   const hasPh=has("ph_sensor")||has("ph_3v"),hasTds=has("tds_sensor"),hasTurb=has("turbidity"),hasDs=has("ds18b20"),hasWlvl=has("water_level"),hasFlame=has("flame"),hasRain=has("rain");
   const banner=safeTitle.toUpperCase().replace(/[^A-Z0-9 ]/g,"").slice(0,16)||"SENSOR HUD";
   let inc=[],decl=[],setup=[],loop=[],libs=[],mL=[],aC=[],dA=[],dB=[];
-
   if(hasLcd||hasOled||hasBme)inc.push("#include <Wire.h>");
   if(hasLcd){
     if(lcdMode==="parallel"){inc.push("#include <LiquidCrystal.h>");decl.push("LiquidCrystal lcd(12, 11, 5, 4, 3, 2);");}
@@ -958,16 +852,7 @@ function stitchMultiSensorFirmware(topic,title,parts,lcdMode,dbg){
 
   const l1=dA.length?dA.slice(0,2).join(' + " " + '):`String("${banner.slice(0,12)}")`;
   const l2=dB.length?dB.slice(0,2).join(' + " " + '):'String(alert ? "ALERT" : "OK")';
-  if(mob){
-    return{
-      code:wrapEsp32MobileCode(safeTitle,{
-        decls:[...new Set(inc)].join("\n")+"\n"+decl.join("\n"),
-        setup:setup.join("\n"),
-        loop:mL.join("\n")+`\n  bool alert = ${aC.join(" || ")};`+(hasBuzz?`\n  if (alert) tone(${pm.buzz}, 1800, 120);`:"")+(hasRelay?`\n  digitalWrite(${pm.relay}, alert ? LOW : HIGH);`:"")
-      },"alert",`${l1} + " | " + ${l2}`),
-      libs:libs.length?`${bp.id==="esp8266"?"ESP8266":"ESP32"} WiFi + HTTPClient + ${[...new Set(libs)].join(" + ")}`:`${bp.id==="esp8266"?"ESP8266":"ESP32"} WiFi + HTTPClient`
-    };
-  }
+  if(mob)return{code:wrapEsp32MobileCode(safeTitle,{decls:[...new Set(inc)].join("\n")+"\n"+decl.join("\n"),setup:setup.join("\n"),loop:mL.join("\n")+`\n  bool alert = ${aC.join(" || ")};`+(hasBuzz?`\n  if (alert) tone(${pm.buzz}, 1800, 120);`:"")+(hasRelay?`\n  digitalWrite(${pm.relay}, alert ? LOW : HIGH);`:"")},"alert",`${l1} + " | " + ${l2}`),libs:libs.length?`${bp.id==="esp8266"?"ESP8266":"ESP32"} WiFi + HTTPClient + ${[...new Set(libs)].join(" + ")}`:`${bp.id==="esp8266"?"ESP8266":"ESP32"} WiFi + HTTPClient`};
   loop.push("  if (millis() - lastT < 400) return;\n  lastT = millis();",...mL,`  bool alert = ${aC.join(" || ")};`);
   if(hasServo)loop.push("  actServo.write(alert ? 145 : 45);");
   if(hasBuzz)loop.push(`  if (alert) tone(${pm.buzz}, 1850, 90); else noTone(${pm.buzz});`);
@@ -1005,8 +890,7 @@ function assignWiringRows(parts,roleFor,lcdMode){
     if(p.id==="rain"){rows.push([p.name,"VCC / GND / DO",`${bp.logic} / GND / ${pm.rain}`,note]);return;}
     if(["ir_sensor","sound","hall"].includes(p.id)){rows.push([p.name,"VCC / GND / DO",`${bp.logic} / GND / ${pm.ir}`,note]);return;}
     if(p.id==="relay"||p.id==="relay_3v"){rows.push([p.name,"VCC / GND / IN",`${p.v===5?"5V":bp.logic} / GND / ${pm.relay}`,note]);return;}
-    const pin=pm.takeD();
-    rows.push([p.name,"VCC / GND / SIG",`${p.v===5?"5V":bp.logic} / GND / ${pin}`,note]);
+    rows.push([p.name,"VCC / GND / SIG",`${p.v===5?"5V":bp.logic} / GND / ${pm.takeD()}`,note]);
   });
   pm.warnings.forEach(w=>rows.push(["Pin Limit Note","Analog Mux","ADS1115 (I2C)","⚠️ "+w]));
   if(!rows.length)rows.push([bp.name,"USB / Power","5V / GND","Controller"]);
@@ -1025,9 +909,7 @@ const IDEA_RULES=[
 ];
 
 function extractIdeaTitle(raw){
-  let s=raw.replace(/[\r\n]+/g," ").trim();
-  s=s.replace(/^(i\s+want\s+to\s+build|i\s+want\s+to\s+make|i\s+want|help\s+me\s+build|build\s+me|make\s+me|my\s+project\s+is|idea\s*[:\-])\s+/i,"");
-  s=s.replace(/^(a|an|the|my|our)\s+/i,"").split(/\b(that|which|using|with|so\s+that|because|for\s+my)\b/i)[0].trim().replace(/[.!?,;:]+$/,"").trim();
+  let s=raw.replace(/[\r\n]+/g," ").trim().replace(/^(i\s+want\s+to\s+build|i\s+want\s+to\s+make|i\s+want|help\s+me\s+build|build\s+me|make\s+me|my\s+project\s+is|idea\s*[:\-])\s+/i,"").replace(/^(a|an|the|my|our)\s+/i,"").split(/\b(that|which|using|with|so\s+that|because|for\s+my)\b/i)[0].trim().replace(/[.!?,;:]+$/,"").trim();
   return (!s||s.length<3)?"Custom Sensor Project":s.slice(0,56).replace(/\b\w/g,c=>c.toUpperCase());
 }
 function fillOwnIdea(t){document.getElementById("ownIdeaInput").value=t;thinkOwnProject();}
@@ -1076,16 +958,8 @@ function renderOwnIdeaResult(raw){
   const domain=matched?matched.domain:"My Own Project";
   const simpleDesc=matched?`Built for "${title}": this project ${matched.why}. It checks live sensors every second and alerts you automatically.`:`Built for "${title}": your board reads active sensors live, checks limits, and reacts automatically.`;
   const steps=matched?matched.steps:[`Wire your sensors to your ${getBoardProfile().name} using the table below.`,`Upload the generated code for "${title}".`,`Test it live and inspect the output.`];
-
-  const bpParts=kitParts.length?kitParts:sugList;
-  const defMode=hasMobileOption()&&hasWifiBoard()?"mobile":(hasSerialOption()&&!hasHardwareDisplay()?"serial":"i2c_27");
-  ownIdeaProject={
-    id:"own_idea",tier:4,domain:`My Idea: ${domain}`,title,desc:simpleDesc,simple:`Based on your idea ("${raw}"): ${simpleDesc}`,req:[],
-    ext:bpParts.some(p=>p.id==="rpi5"||p.id==="jetson")?"py":"ino",
-    libs:(bp,m)=>stitchMultiSensorFirmware(title,title,bpParts,m||defMode,true).libs,
-    wiring:(bp,m)=>assignWiringRows(bpParts,roleFor,m||defMode),
-    code:(m,d)=>stitchMultiSensorFirmware(title,title,bpParts,m,d).code
-  };
+  const bpParts=kitParts.length?kitParts:sugList,defMode=hasMobileOption()&&hasWifiBoard()?"mobile":(hasSerialOption()&&!hasHardwareDisplay()?"serial":"i2c_27");
+  ownIdeaProject={id:"own_idea",tier:4,domain:`My Idea: ${domain}`,title,desc:simpleDesc,simple:`Based on your idea ("${raw}"): ${simpleDesc}`,req:[],ext:bpParts.some(p=>p.id==="rpi5"||p.id==="jetson")?"py":"ino",libs:(bp,m)=>stitchMultiSensorFirmware(title,title,bpParts,m||defMode,true).libs,wiring:(bp,m)=>assignWiringRows(bpParts,roleFor,m||defMode),code:(m,d)=>stitchMultiSensorFirmware(title,title,bpParts,m,d).code};
   populateScriptProjectSelect();
 
   const missIds=JSON.stringify(missing.map(c=>c.id)).replace(/"/g,"'");
@@ -1099,13 +973,7 @@ function renderOwnIdeaResult(raw){
         </div>
         <p style="font-size:13px;color:#dff4ff;margin-bottom:7px;">${escHtml(simpleDesc)}</p>
         <div class="own-grid">
-          <div class="own-subbox">
-            <h5>HOW SENSORS FIT "${escHtml(title.toUpperCase())}"</h5>
-            <div class="topic-role-list" style="margin:0;">${(activeForIdea.length?activeForIdea:sugList.filter(p=>p.cat!=="Board")).slice(0,7).map(p=>{
-              const warn=is5vBlockedOnEsp(p),sw=SWAP_3V[p.id]?.to?getComp(SWAP_3V[p.id].to):null;
-              return `<div><strong style="color:var(--cyan);">• ${escHtml(p.name)}:</strong> ${escHtml(roleFor(p))} ${warn?`<span class="v5-tag">5V!</span> ${sw?`<button class="green sm" style="padding:1px 6px;font-size:11px;" onclick="swapPart('${p.id}','${sw.id}')">Swap to ${escHtml(sw.name)}</button>`:""}`:""}</div>`;
-            }).join("")}</div>
-          </div>
+          <div class="own-subbox"><h5>HOW SENSORS FIT "${escHtml(title.toUpperCase())}"</h5><div class="topic-role-list" style="margin:0;">${(activeForIdea.length?activeForIdea:sugList.filter(p=>p.cat!=="Board")).slice(0,7).map(p=>{const warn=is5vBlockedOnEsp(p),sw=SWAP_3V[p.id]?.to?getComp(SWAP_3V[p.id].to):null;return `<div><strong style="color:var(--cyan);">• ${escHtml(p.name)}:</strong> ${escHtml(roleFor(p))} ${warn?`<span class="v5-tag">5V!</span> ${sw?`<button class="green sm" style="padding:1px 6px;font-size:11px;" onclick="swapPart('${p.id}','${sw.id}')">Swap to ${escHtml(sw.name)}</button>`:""}`:""}</div>`;}).join("")}</div></div>
           <div class="own-subbox"><h5>STEP-BY-STEP</h5><ol class="own-steps">${steps.map(s=>`<li>${escHtml(s)}</li>`).join("")}</ol></div>
         </div>
         ${missing.length?`<div class="topic-upgrade-banner"><div><strong style="color:var(--amber);">SUGGESTED PARTS:</strong><div class="badge-row" style="margin-top:4px;">${missing.map(c=>`<span class="badge miss" onclick="toggleComp('${c.id}');renderOwnIdeaResult(document.getElementById('ownIdeaInput').value.trim())">+ ${escHtml(c.name)} (${fmtPriceTag(c)})</span>`).join("")}</div></div><button class="amber sm" onclick="addAllSuggestedParts(${missIds})">+ Add All</button></div>`:`<div style="font-size:12px;color:var(--green);margin-top:5px;">All recommended parts are in your kit.</div>`}
@@ -1165,7 +1033,6 @@ function renderTopicQuickChips(){document.getElementById("topicQuickChips").inne
 function selectQuickTopic(l){document.getElementById("topicInput").value=l;runTopicArchitect();}
 function clearTopicArchitect(){activeTopicText="";document.getElementById("topicInput").value="";document.getElementById("topicStatusPill").textContent="Pick a Topic → Multi-Sensor Code";document.getElementById("topicResultsWrap").innerHTML="";renderTopicQuickChips();populateScriptProjectSelect();}
 function runTopicArchitect(){const t=(document.getElementById("topicInput").value||"").trim();if(!t)return toast("Type any topic first!");activeTopicText=t;renderTopicQuickChips();renderTopicMissions();populateScriptProjectSelect();}
-
 function renderTopicMissions(){
   const wrap=document.getElementById("topicResultsWrap");if(!activeTopicText){wrap.innerHTML="";return;}
   const parts=[...selectedKit].map(getComp).filter(Boolean);if(!parts.length){wrap.innerHTML=`<div style="color:var(--amber);font-size:12.5px;">Pick 1-2 parts above first.</div>`;return;}
@@ -1175,46 +1042,40 @@ function renderTopicMissions(){
   const defMode=hasMobileOption()&&hasWifiBoard()?"mobile":(hasSerialOption()&&!hasHardwareDisplay()?"serial":"i2c_27");
   wrap.innerHTML=`<div class="proj-grid">`+builds.map((bt,i)=>{
     const id="topic_build_"+i;
-    generatedTopicProjects[id]={
-      id,tier:bt.tier,domain:`Topic: ${activeTopicText}`,title:bt.name,desc:bt.goal,simple:bt.goal,req:[],
-      ext:parts.some(p=>p.id==="rpi5"||p.id==="jetson")?"py":"ino",
-      libs:(bp,m)=>stitchMultiSensorFirmware(activeTopicText,bt.name,parts,m||defMode,true).libs,
-      wiring:(bp,m)=>assignWiringRows(parts,`Used for ${activeTopicText}`,m||defMode),
-      code:(m,d)=>stitchMultiSensorFirmware(activeTopicText,bt.name,parts,m,d).code
-    };
+    generatedTopicProjects[id]={id,tier:bt.tier,domain:`Topic: ${activeTopicText}`,title:bt.name,desc:bt.goal,simple:bt.goal,req:[],ext:parts.some(p=>p.id==="rpi5"||p.id==="jetson")?"py":"ino",libs:(bp,m)=>stitchMultiSensorFirmware(activeTopicText,bt.name,parts,m||defMode,true).libs,wiring:(bp,m)=>assignWiringRows(parts,`Used for ${activeTopicText}`,m||defMode),code:(m,d)=>stitchMultiSensorFirmware(activeTopicText,bt.name,parts,m,d).code};
     const tm=TIER_META[bt.tier];
     return `<div class="proj-card ready ${bt.tier===4?"t4-card":bt.tier===3?"t3-card":""}" draggable="true" ondragstart="onProjDragStart(event,'${id}')" ondragend="onProjDragEnd()"><div><div style="display:flex;justify-content:space-between;gap:6px;"><div><div class="proj-domain">🌌 ${escHtml(activeTopicText)} <span class="drag-hint">• Drag</span></div><h4>${escHtml(bt.name)}</h4></div><span class="tier-tag ${tm.cls}">${tm.short}</span></div><p class="proj-desc" style="margin-top:4px;">${escHtml(bt.goal)}</p></div><button class="${bt.tier===4?"purple":"primary"} sm" style="width:100%;" onclick="openBlueprint('${id}')">Open Blueprint &amp; Code</button></div>`;
   }).join("")+`</div>`;
   document.getElementById("topicStatusPill").textContent=`3 Builds Ready for "${activeTopicText}"`;
 }
 
-/* ===================== ALL BUILT-IN PROJECTS RESTORED & FIXED ===================== */
+/* ===================== ALL 21 BUILT-IN PROJECTS ===================== */
 const PROJECTS=[
-  {id:"water_esp32_3v",tier:4,domain:"Water Quality (3.3V Safe)",title:"ESP32 Aquarium & Water Purity Guardian (TDS + Temp)",desc:"Checks water purity (TDS) and water temperature using 3.3V-safe sensors and sends alerts to your phone.",simple:"Dip the waterproof temperature probe and TDS purity probe into an aquarium or glass of water. Both work at 3.3V on ESP32—if water gets too warm or impure, it alerts your phone.",req:[SLOT.MCU,"tds_sensor","ds18b20",SLOT.DISP],libs:()=>"OneWire + DallasTemperature + LiquidCrystal_I2C",wiring:bp=>[["TDS Water Purity","VCC / GND / A",`${bp.logic} / GND / ${bp.analogPool[0]}`,"3.3V safe, measures ppm"],["DS18B20 Water Temp","VCC / GND / DATA",`${bp.logic} / GND / ${bp.ds}`,"Waterproof probe (4.7k resistor)"],["Display / Mobile / Serial","Output",`${bp.i2c} or Wi-Fi/USB`,"Live water status"]],code:(m,d,bp)=>{const tdsPin=bp.analogPool[0],vR=bp.logic==="3.3V"?"3.3f":"5.0f";return m==="mobile"?wrapEsp32MobileCode("Aquarium Water Guardian",{decls:`#include <OneWire.h>\n#include <DallasTemperature.h>\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);`,setup:`  wt.begin();`,loop:`  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${tdsPin}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);`},"tds > 500 || (c != -127.0f && (c > 30.0f || c < 20.0f))",`String("TDS: ") + tds + " ppm | Temp: " + (c == -127.0f ? String("ERR") : String(c, 1) + " C")`):m==="serial"?`#include <OneWire.h>\n#include <DallasTemperature.h>\n\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);\n\nvoid setup() {\n  Serial.begin(115200);\n  wt.begin();\n}\n\nvoid loop() {\n  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${tdsPin}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);\n  Serial.print(F("TDS: ")); Serial.print(tds);\n  Serial.print(F(" ppm | Temp: "));\n  if (c == -127.0f) Serial.println(F("ERR")); else { Serial.print(c, 1); Serial.println(F(" C")); }\n  delay(1000);\n}`:`#include <OneWire.h>\n#include <DallasTemperature.h>\n${makeLcdHeader(m)}\n\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);\n\nvoid setup() {\n  wt.begin();\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${tdsPin}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);\n  lcd.setCursor(0, 0); lcd.print(F("TDS: ")); lcd.print(tds); lcd.print(F(" ppm   "));\n  lcd.setCursor(0, 1); lcd.print(F("TEMP: "));\n  if (c == -127.0f) lcd.print(F("ERR    ")); else { lcd.print(c, 1); lcd.print(F(" C   ")); }\n  delay(1000);\n}`;}},
-  {id:"water_quality_lab",tier:4,domain:"Water Quality (pH + TDS)",title:"Full Drinking Water Lab (pH + TDS)",desc:"Tests acidity (pH) and dissolved solids (TDS) and shows whether the sample is in the typical safe range.",simple:"Dip both probes into a water sample. Calibrate the pH neutral offset with pH 7 buffer; readings between 6.5-8.5 pH and under 500 ppm TDS are labeled SAFE.",req:[SLOT.MCU,SLOT.PH,"tds_sensor",SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["pH Sensor","VCC / GND / Po",`${bp.logic==="3.3V"?"3.3V (use Gravity V2)":"5V"} / GND / ${bp.analogPool[0]}`,"pH 6.5-8.5 typical safe range"],["TDS Purity Sensor","VCC / GND / A",`${bp.logic} / GND / ${bp.analogPool[1]||bp.analogPool[0]}`,"Dissolved solids (ppm)"],["Display / Mobile / Serial","Output",`${bp.i2c} or USB/Wi-Fi`,"Shows SAFE or CHECK"]],code:(m,d,bp)=>{const pPin=bp.analogPool[0],tPin=bp.analogPool[1]||bp.analogPool[0],vR=bp.logic==="3.3V"?"3.3f":"5.0f",mid=bp.logic==="3.3V"?"1.65f":"2.5f";const readLine=`float ph = 7.0f + ((${mid} - (analogRead(${pPin}) * (${vR} / ${bp.adcMax}.0f))) / 0.18f);\n  int tds = (int)((analogRead(${tPin}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);\n  bool unsafe = (ph < 6.5f || ph > 8.5f || tds > 500);`;return m==="mobile"?wrapEsp32MobileCode("Drinking Water Lab",{loop:`  ${readLine}`},"unsafe",`String("pH: ") + String(ph, 1) + " | TDS: " + tds + (unsafe ? " CHECK WATER" : " SAFE")`):m==="serial"?`void setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  ${readLine}\n  Serial.print(F("pH: ")); Serial.print(ph, 1);\n  Serial.print(F(" | TDS: ")); Serial.print(tds);\n  Serial.println(unsafe ? F(" | CHECK WATER") : F(" | SAFE"));\n  delay(1000);\n}`:`${makeLcdHeader(m)}\n\nvoid setup() {\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  ${readLine}\n  lcd.setCursor(0, 0); lcd.print(F("pH:")); lcd.print(ph, 1); lcd.print(F(" TDS:")); lcd.print(tds); lcd.print(F("  "));\n  lcd.setCursor(0, 1); lcd.print(unsafe ? F("STATUS: CHECK!  ") : F("STATUS: SAFE    "));\n  delay(1000);\n}`;}},
-  {id:"kalman_ttc_radar",tier:4,domain:"Smart Radar",title:"Crash-Warning Speed & Distance Radar",desc:"Measures distance and approach speed with 1D Kalman smoothing, warning before fast impact.",simple:"Point the ultrasonic sensor at a moving hand or toy car. It smooths shaky readings, estimates approach speed, and warns when something closes in fast.",req:[SLOT.MCU,SLOT.SONAR,SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Face moving object"],["Display / Serial / Mobile","Output",`${bp.i2c} or USB/Wi-Fi`,"Distance, speed & warning"]],code:(m,d,bp)=>m==="mobile"?wrapEsp32MobileCode("Crash Radar",{decls:`float pingCm(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,25000UL);return u==0?200.0f:(u*0.0343f)*0.5f;}`,setup:`  pinMode(${bp.trig}, OUTPUT);\n  pinMode(${bp.echo}, INPUT);`,loop:`  float cm = pingCm();`},"cm < 25.0f",`String("Dist: ") + String(cm, 1) + " cm" + (cm < 25.0f ? " | WARNING" : " | SAFE")`):m==="serial"?`const int TRIG_PIN = ${bp.trig};\nconst int ECHO_PIN = ${bp.echo};\nfloat xE = 50.0f, pE = 10.0f, pf = 50.0f;\nunsigned long pm = 0;\n\nfloat pingCm() {\n  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n  unsigned long u = pulseIn(ECHO_PIN, HIGH, 25000UL);\n  return u == 0 ? -1.0f : (u * 0.0343f) * 0.5f;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n  pm = millis();\n}\n\nvoid loop() {\n  float r = pingCm();\n  unsigned long n = millis();\n  float dt = max(0.02f, (n - pm) / 1000.0f);\n  pm = n;\n  if (r > 2.0f && r < 300.0f) {\n    pE += 0.6f; float K = pE / (pE + 4.5f); xE += K * (r - xE); pE *= (1.0f - K);\n    float v = (pf - xE) / dt; pf = xE;\n    Serial.print(F("Dist: ")); Serial.print(xE, 1);\n    Serial.print(F(" cm | Speed: ")); Serial.print(v, 0);\n    Serial.println(v > 8.0f ? F(" cm/s -> WARNING") : F(" -> SAFE"));\n  }\n  delay(120);\n}`:`${makeLcdHeader(m)}\n\nconst int TRIG_PIN = ${bp.trig};\nconst int ECHO_PIN = ${bp.echo};\nfloat xE = 50.0f, pE = 10.0f, pf = 50.0f;\nunsigned long pm = 0;\n\nfloat pingCm() {\n  digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);\n  digitalWrite(TRIG_PIN, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG_PIN, LOW);\n  unsigned long u = pulseIn(ECHO_PIN, HIGH, 25000UL);\n  return u == 0 ? -1.0f : (u * 0.0343f) * 0.5f;\n}\n\nvoid setup() {\n  pinMode(TRIG_PIN, OUTPUT);\n  pinMode(ECHO_PIN, INPUT);\n${makeLcdInit(m)}\n  pm = millis();\n}\n\nvoid loop() {\n  float r = pingCm();\n  unsigned long n = millis();\n  float dt = max(0.02f, (n - pm) / 1000.0f);\n  pm = n;\n  if (r > 2.0f && r < 300.0f) {\n    pE += 0.6f; float K = pE / (pE + 4.5f); xE += K * (r - xE); pE *= (1.0f - K);\n    float v = (pf - xE) / dt; pf = xE;\n    lcd.setCursor(0, 0); lcd.print(F("D:")); lcd.print(xE, 1); lcd.print(F(" V:")); lcd.print(v, 0); lcd.print(F("  "));\n    lcd.setCursor(0, 1); lcd.print(v > 8.0f ? F("CRASH WARNING!  ") : F("PATH: SAFE      "));\n  }\n  delay(80);\n}`},
-  {id:"pid_stabilizer",tier:4,mech:"Requires a physical pivot rail + ping-pong ball and tuning Kp/Ki/Kd.",domain:"Control Theory",title:"Closed-Loop PID Ball-on-Beam Stabilizer",desc:"Tilts a seesaw beam with a servo to keep a rolling ball locked at an 18 cm setpoint using PID math.",simple:"Put a ping-pong ball on a tilted track with the ultrasonic sensor at one end. The servo tilts automatically to balance the ball at 18 cm.",req:[SLOT.MCU,SLOT.SONAR,SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Mounted at end of rail"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Tilts beam (90 deg level)"]],code:(m,d,bp)=>{const ser=m==="serial"||m==="mobile";return `${bp.servoInc}\n${ser?"":makeLcdHeader(m)+"\n"}\nServo act;\nfloat SP = 18.0f, Kp = 2.4f, Ki = 0.08f, Kd = 1.15f, I = 0.0f, lE = 0.0f;\nunsigned long lMs = 0;\n\nfloat readDist() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long u = pulseIn(${bp.echo}, HIGH, 20000UL);\n  return u == 0 ? SP : (u * 0.0343f) * 0.5f;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);\n  act.attach(${bp.servo}); act.write(90);\n${ser?"":makeLcdInit(m)}\n  lMs = millis();\n}\n\nvoid loop() {\n  unsigned long n = millis();\n  float dt = max(0.02f, (n - lMs) / 1000.0f); lMs = n;\n  float p = constrain(readDist(), 3.0f, 38.0f), e = SP - p;\n  I = constrain(I + e * dt, -30.0f, 30.0f);\n  int a = constrain(90 + (int)(Kp * e + Ki * I + Kd * ((e - lE) / dt)), 45, 135);\n  lE = e; act.write(a);\n${ser?'  Serial.print(F("Pos: ")); Serial.print(p, 1); Serial.print(F(" | Ang: ")); Serial.println(a);':'  lcd.setCursor(0, 0); lcd.print(F("POS:")); lcd.print(p, 1); lcd.print(F("cm   ")); lcd.setCursor(0, 1); lcd.print(F("ANG:")); lcd.print(a); lcd.print(F(" deg  "));'}\n  delay(45);\n}`;}},
-  {id:"self_balancing_bot",tier:4,mech:"Requires a 2-wheel tall chassis, high-mounted battery, and PID tuning.",domain:"Dynamic Robotics",title:"Self-Balancing Inverted Pendulum Robot (IMU + PID)",desc:"Fuses MPU-6050 accelerometer and gyro readings via a complementary filter to stay upright on two wheels.",simple:"Reads tilt angle 200 times a second from MPU-6050 and drives the wheels forward or backward to stop the robot from falling over.",req:[SLOT.MCU,"mpu6050","l298n","bo_motors"],libs:()=>"Wire",wiring:bp=>[["MPU-6050 IMU","VCC / GND / SDA / SCL",`${bp.logic} / GND / ${bp.i2c}`,"Flat at chassis center"],["L298N Driver","12V / GND / IN1-4 / ENA,ENB",`Batt+ / GND / ${bp.mPins.join(",")} / ${bp.mPwm.join(",")}`,"Tie Batt GND to board GND"]],code:(m,d,bp)=>`#include <Wire.h>\n\nfloat ang = 0.0f, eSum = 0.0f, lE = 0.0f;\nunsigned long pUs = 0;\n\nvoid drv(int p) {\n  bool f = p >= 0;\n  int s = constrain(abs(p), 0, 255);\n  digitalWrite(${bp.mPins[0]}, f); digitalWrite(${bp.mPins[1]}, !f);\n  digitalWrite(${bp.mPins[2]}, f); digitalWrite(${bp.mPins[3]}, !f);\n  analogWrite(${bp.mPwm[0]}, s); analogWrite(${bp.mPwm[1]}, s);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin();\n  Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission(true);\n  int pins[6] = {${bp.mPins.join(",")},${bp.mPwm.join(",")}};\n  for (int i = 0; i < 6; i++) pinMode(pins[i], OUTPUT);\n  pUs = micros();\n}\n\nvoid loop() {\n  unsigned long n = micros();\n  float dt = (n - pUs) / 1000000.0f;\n  if (dt < 0.005f) return;\n  pUs = n;\n  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false);\n  Wire.requestFrom(0x68, 14, true);\n  Wire.read(); Wire.read();\n  int16_t ay = (Wire.read() << 8) | Wire.read();\n  int16_t az = (Wire.read() << 8) | Wire.read();\n  Wire.read(); Wire.read();\n  int16_t gx = (Wire.read() << 8) | Wire.read();\n  ang = 0.98f * (ang + (gx / 131.0f) * dt) + 0.02f * (atan2(ay, az) * 57.3f);\n  if (abs(ang) > 42.0f) { drv(0); eSum = 0.0f; return; }\n  float e = -ang; eSum = constrain(eSum + e * dt, -40.0f, 40.0f);\n  float out = 26.0f * e + 0.8f * eSum + 1.4f * ((e - lE) / dt);\n  lE = e; drv((int)out);\n}`},
-  {id:"lora_disaster_mesh",tier:4,domain:"Long-Range RF",title:"Off-Grid LoRa GPS Disaster Rescue Beacon",desc:"Broadcasts GPS coordinates and temperature over kilometers via sub-GHz LoRa with no Wi-Fi or cell towers.",simple:"Reads your outdoor GPS location and temperature and beams SOS packets over long-range LoRa radio.",req:[SLOT.MCU,"lora","gps","dht11"],libs:()=>"LoRa + TinyGPSPlus + DHT",wiring:bp=>[["SX1278 LoRa","3.3V / GND / NSS / RST / DIO0","3.3V / GND / D10 / D9 / D2","3.3V ONLY!"],["NEO-6M GPS","VCC / GND / TX / RX",`3.3V / GND / D4 / D3`,"9600 baud"],["DHT11 Sensor","VCC / GND / DATA",`${bp.logic} / GND / ${bp.dht}`,"Air temp"]],code:(m,d,bp)=>`#include <SPI.h>\n#include <LoRa.h>\n#include <SoftwareSerial.h>\n#include <TinyGPSPlus.h>\n#include <DHT.h>\n\nSoftwareSerial gs(4, 3);\nTinyGPSPlus gps;\nDHT dht(${bp.dht}, DHT11);\nuint32_t pktId = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  gs.begin(9600);\n  dht.begin();\n  LoRa.setPins(10, 9, 2);\n  if (!LoRa.begin(433E6)) while (1);\n  LoRa.setSpreadingFactor(10);\n}\n\nvoid loop() {\n  while (gs.available()) gps.encode(gs.read());\n  static unsigned long t = 0;\n  if (millis() - t > 4000) {\n    t = millis();\n    String p = "SOS#" + String(++pktId) + "|" + String(gps.location.lat(), 5) + "," + String(gps.location.lng(), 5) + "|T:" + String((int)dht.readTemperature());\n    LoRa.beginPacket(); LoRa.print(p); LoRa.endPacket();\n    Serial.println(p);\n  }\n}`},
-  {id:"edge_ai_vision",tier:4,domain:"Edge AI Vision",title:"Edge AI OpenCV Object-Tracking Pan-Tilt Sentry",desc:"Runs live face/object tracking on Raspberry Pi 5 or Jetson to compute pan angle toward the target.",simple:"Uses a Pi/Jetson camera with OpenCV to detect a face in real time and compute the servo pan angle to keep it centered.",req:[SLOT.PRO_CPU,"camera",SLOT.SERVO],libs:()=>"Python 3 + opencv-python + gpiozero",ext:"py",wiring:()=>[["Camera Module","CSI / USB3","CAM0 / USB3","Live video"],["Pan Servo","VCC / GND / PWM","Ext 5V / Common GND / GPIO 18","Tie Ext GND to Pi/Jetson GND"]],code:()=>`import cv2\n\ncap = cv2.VideoCapture(0)\ncascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")\npan = 90.0\n\nwhile True:\n    ok, frame = cap.read()\n    if not ok:\n        break\n    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n    hits = cascade.detectMultiScale(gray, 1.2, 5, minSize=(60, 60))\n    if len(hits):\n        x, y, w, h = max(hits, key=lambda b: b[2] * b[3])\n        pan = max(15.0, min(165.0, pan - 0.06 * ((x + w / 2) - frame.shape[1] / 2)))\n        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 229, 255), 2)\n        cv2.putText(frame, f"PAN:{pan:.1f}", (x, y - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 229, 255), 2)\n    cv2.imshow("AI Sentry", frame)\n    if cv2.waitKey(1) & 0xFF == ord("q"):\n        break\n\ncap.release()\ncv2.destroyAllWindows()`},
-  {id:"lidar_2d_mapper",tier:4,mech:"Requires a 2WD/4WD chassis and separate motor battery pack.",domain:"Autonomous Mapping",title:"2D LiDAR Autonomous Room Mapper",desc:"Streams 360-degree RPLIDAR laser scans into left, front, and right clearance decisions.",simple:"Spins a 2D laser scanner to check front, left, and right wall distances and prints the safest driving direction.",req:[SLOT.PRO_CPU,"rplidar","l298n"],libs:()=>"Python 3 + rplidar-roboticia",ext:"py",wiring:()=>[["RPLIDAR A1","USB UART","USB Port","360 deg scan"],["L298N Driver","12V / GND / IN1-4","Batt+ / GND / GPIO 17,27,22,23","Tie Batt GND to Pi GND"]],code:()=>`from rplidar import RPLidar\n\nlidar = RPLidar("/dev/ttyUSB0")\ntry:\n    for scan in lidar.iter_scans(max_buf_meas=500):\n        f, l, r = 9999, 9999, 9999\n        for (_, a, mm) in scan:\n            if mm < 150:\n                continue\n            if a < 30 or a > 330:\n                f = min(f, mm)\n            elif 30 <= a <= 120:\n                r = min(r, mm)\n            elif 240 <= a <= 330:\n                l = min(l, mm)\n        move = "FWD" if f > 650 else ("LEFT" if l > r else "RIGHT")\n        print(f"F:{f:.0f} L:{l:.0f} R:{r:.0f} => {move}")\nfinally:\n    lidar.stop()\n    lidar.disconnect()`},
-  {id:"jetson_slam",tier:4,mech:"Requires an AMR chassis, UBEC power distribution, and ROS 2 workspace.",domain:"3D SLAM AMR",title:"Autonomous 3D SLAM Mobile Robot (ROS 2 + Jetson)",desc:"Subscribes to 3D LiDAR odometry on Jetson Orin Nano for autonomous indoor navigation.",simple:"Connects a 3D SLAM LiDAR to Jetson Orin Nano and logs live X, Y, Z robot position inside ROS 2.",req:["jetson","aurora3d","lipo3s"],libs:()=>"ROS 2 + Slamtec Aurora SDK",ext:"py",wiring:()=>[["Aurora S 3D","Ethernet / USB-C","Jetson LAN / USB3","3D LiDAR"],["3S LiPo + Buck","12V-19V / GND","Jetson Power","XT60 + inline fuse"]],code:()=>`import rclpy\nfrom rclpy.node import Node\nfrom nav_msgs.msg import Odometry\n\nclass SlamNode(Node):\n    def __init__(self):\n        super().__init__("slam_odometry_listener")\n        self.sub = self.create_subscription(Odometry, "/slam/odom", self.cb, 10)\n\n    def cb(self, msg):\n        p = msg.pose.pose.position\n        self.get_logger().info(f"Pose X={p.x:.2f} Y={p.y:.2f} Z={p.z:.2f}")\n\nrclpy.init()\nnode = SlamNode()\nrclpy.spin(node)\nnode.destroy_node()\nrclpy.shutdown()`},
-  {id:"target_lock_sonar",tier:3,domain:"Active Radar",title:"Auto-Tracking Radar Turret",desc:"Sweeps left and right like a radar dish, stops on a nearby target, tracks it, and supports LCD, Serial, or Mobile alerts.",simple:"Mount the ultrasonic sensor on the servo motor. It sweeps back and forth—when your hand enters range (45 cm), it locks on, tracks left or right, and can alert your phone on ESP32.",req:[SLOT.MCU,SLOT.SONAR,SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Mounted on servo arm"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Sweeps & tracks"],["Display / Serial / Mobile","Output",`${bp.i2c} or USB/Wi-Fi`,"SCAN vs LOCKED status"]],code:(m,d,bp)=>{if(m==="mobile")return wrapEsp32MobileCode("Radar Turret",{decls:`${bp.servoInc}\nServo tur;\nint a = 90, dir = 15;\nlong pingCm(){\n  digitalWrite(${bp.trig},LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig},HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig},LOW);\n  unsigned long u = pulseIn(${bp.echo},HIGH,24000UL);\n  return u==0 ? 400 : (long)(u*0.0343f*0.5f);\n}`,setup:`  pinMode(${bp.trig}, OUTPUT);\n  pinMode(${bp.echo}, INPUT);\n  tur.attach(${bp.servo});\n  tur.write(a);`,loop:`  long c = pingCm();\n  bool locked = (c <= 45);\n  if (locked) {\n    int lA = max(20, a - 15), rA = min(160, a + 15);\n    tur.write(lA); delay(140); long lD = pingCm();\n    tur.write(rA); delay(160); long rD = pingCm();\n    if (lD < c && lD <= rD) a = lA; else if (rD < c) a = rA;\n    tur.write(a);\n  } else {\n    a += dir; if (a >= 160 || a <= 20) dir = -dir;\n    tur.write(a);\n  }`},"locked",`String(locked ? "LOCKED" : "SCAN") + " | Angle: " + a + " deg | Dist: " + c + " cm"`);const ser=m==="serial";return `${bp.servoInc}\n${ser?"":makeLcdHeader(m)+"\n"}\nServo tur;\nint a = 90, dir = 10;\n\nlong pingCm() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long u = pulseIn(${bp.echo}, HIGH, 24000UL);\n  return u == 0 ? 400 : (long)(u * 0.0343f * 0.5f);\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(${bp.trig}, OUTPUT);\n  pinMode(${bp.echo}, INPUT);\n  tur.attach(${bp.servo});\n  tur.write(a);\n${ser?"":makeLcdInit(m)}\n}\n\nvoid loop() {\n  long c = pingCm();\n  if (c <= 45) {\n    int lA = max(20, a - 12), rA = min(160, a + 12);\n    tur.write(lA); delay(130); long lD = pingCm();\n    tur.write(rA); delay(160); long rD = pingCm();\n    if (lD < c && lD <= rD) a = lA; else if (rD < c) a = rA;\n    tur.write(a);\n${ser?'    Serial.print(F("LOCKED: ")); Serial.println(c);':'    lcd.setCursor(0, 0); lcd.print(F("LOCKED  ")); lcd.setCursor(0, 1); lcd.print(c); lcd.print(F(" cm     "));'}\n    delay(120);\n  } else {\n    a += dir;\n    if (a >= 160 || a <= 20) dir = -dir;\n    tur.write(a);\n${ser?'    Serial.print(F("SCAN A: ")); Serial.println(a);':'    lcd.setCursor(0, 0); lcd.print(F("SCAN    ")); lcd.setCursor(0, 1); lcd.print(a); lcd.print(F(" deg    "));'}\n    delay(160);\n  }\n}`;}},
-  {id:"oled_flight_horizon",tier:3,domain:"Avionics HUD",title:"6-Axis IMU Artificial Horizon HUD",desc:"Turns an MPU-6050 gyro/accelerometer into a live pitch & roll cockpit display on OLED or Serial.",simple:"Tilt the MPU-6050 sensor like an airplane—the horizon line tilts and moves live on your OLED screen (or prints pitch/roll in Serial Monitor).",req:[SLOT.MCU,"mpu6050",SLOT.DISP],libs:()=>"Adafruit SSD1306 + Adafruit GFX",wiring:bp=>[["MPU-6050 IMU","VCC / GND / SDA / SCL",`${bp.logic} / GND / ${bp.i2c}`,"I2C 0x68"],["0.96\" OLED","VCC / GND / SDA / SCL",`${bp.logic} / GND / ${bp.i2c}`,"Shared I2C 0x3C"]],code:m=>m==="serial"?`#include <Wire.h>\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin();\n  Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission(true);\n}\n\nvoid loop() {\n  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false);\n  Wire.requestFrom(0x68, 6, true);\n  float ax = ((int16_t)(Wire.read() << 8 | Wire.read())) / 16384.0f;\n  float ay = ((int16_t)(Wire.read() << 8 | Wire.read())) / 16384.0f;\n  float az = ((int16_t)(Wire.read() << 8 | Wire.read())) / 16384.0f;\n  float r = atan2(ay, az) * 57.3f, p = atan2(-ax, sqrt(ay * ay + az * az)) * 57.3f;\n  Serial.print(F("Pitch: ")); Serial.print(p, 1); Serial.print(F(" | Roll: ")); Serial.println(r, 1);\n  delay(100);\n}`:`#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n\nAdafruit_SSD1306 o(128, 64, &Wire, -1);\n\nvoid setup() {\n  Wire.begin();\n  Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission(true);\n  if (!o.begin(SSD1306_SWITCHCAPVCC, 0x3C)) for (;;);\n  o.setTextColor(SSD1306_WHITE);\n}\n\nvoid loop() {\n  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false);\n  Wire.requestFrom(0x68, 6, true);\n  float ax = ((int16_t)(Wire.read() << 8 | Wire.read())) / 16384.0f;\n  float ay = ((int16_t)(Wire.read() << 8 | Wire.read())) / 16384.0f;\n  float az = ((int16_t)(Wire.read() << 8 | Wire.read())) / 16384.0f;\n  float r = atan2(ay, az), p = atan2(-ax, sqrt(ay * ay + az * az)) * 57.3f;\n  int cy = constrain(36 + (int)(p * 0.6f), 14, 58), dx = cos(r) * 44, dy = sin(r) * 44;\n  o.clearDisplay(); o.setCursor(0, 0); o.print(F("P:")); o.print(p, 0); o.print(F(" R:")); o.print(r * 57.3f, 0);\n  o.drawLine(64 - dx, cy - dy, 64 + dx, cy + dy, SSD1306_WHITE); o.drawCircle(64, 36, 4, SSD1306_WHITE);\n  o.display(); delay(40);\n}`},
-  {id:"active_gimbal",tier:3,domain:"Stabilization",title:"Active IMU Anti-Shake Gimbal Stabilizer",desc:"Reads roll tilt from MPU-6050 and counter-rotates a servo mount to keep a platform level.",simple:"Tilt the base frame left or right and the servo automatically turns the opposite direction to keep whatever is mounted on it flat.",req:[SLOT.MCU,"mpu6050",SLOT.SERVO],libs:bp=>`Wire + ${bp.servoLib}`,wiring:bp=>[["MPU-6050 IMU","VCC / GND / SDA / SCL",`${bp.logic} / GND / ${bp.i2c}`,"Mounted on frame"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Counter-rotates platform"]],code:(m,d,bp)=>`#include <Wire.h>\n${bp.servoInc}\n\nServo s;\nfloat sr = 0.0f;\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin();\n  Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission(true);\n  s.attach(${bp.servo}); s.write(90);\n}\n\nvoid loop() {\n  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false);\n  Wire.requestFrom(0x68, 6, true);\n  Wire.read(); Wire.read();\n  int16_t ay = (Wire.read() << 8) | Wire.read();\n  int16_t az = (Wire.read() << 8) | Wire.read();\n  sr = sr * 0.75f + (atan2(ay, az) * 57.3f) * 0.25f;\n  int a = constrain(90 - (int)sr, 15, 165);\n  s.write(a);\n  delay(20);\n}`},
-  {id:"esp32_mobile_hub",tier:3,domain:"Wi-Fi & Mobile (3.3V Safe)",title:"ESP32 Phone Alert Room Monitor (DHT11 + Mobile)",desc:"Reads live room temperature & humidity at 3.3V and sends HTTPS push alerts straight to your phone.",simple:"Connect DHT11 directly to ESP32 3.3V. Open the live page on your phone browser and get push notifications via ntfy if room temp passes 34 C.",req:[SLOT.WIFI,"dht11"],libs:()=>"ESP32 WiFi + HTTPClient + DHT",wiring:bp=>[["DHT11 Sensor","VCC / GND / DATA",`3.3V / GND / ${bp.dht}`,"Safe on 3.3V"],["Your Mobile","Wi-Fi + ntfy App","No wires","Receives HTTPS alerts"]],code:(m,d,bp)=>wrapEsp32MobileCode("Room Monitor",{decls:`#include <DHT.h>\nDHT dht(${bp.dht}, DHT11);`,setup:`  dht.begin();`,loop:`  float t = dht.readTemperature();\n  float h = dht.readHumidity();`},"!isnan(t) && t > 34.0f",`String("Temp: ") + (isnan(t) ? String("ERR") : String((int)t) + " C") + " | Hum: " + (isnan(h) ? String("ERR") : String((int)h) + "%")` )},
-  {id:"obstacle_bot",tier:3,mech:"Needs a 2WD/4WD car frame + battery pack for the motor driver.",domain:"Robot Car",title:"Self-Driving Obstacle Avoiding Car",desc:"Drives forward, stops before a wall, scans left and right, and steers down the open side (collision-free ESP32/Uno pins).",simple:"The car drives forward until its front sensor sees a wall closer than 24 cm. It stops, looks left and right, and turns toward the wider gap.",req:[SLOT.MCU,SLOT.SONAR,SLOT.SERVO,"l298n","bo_motors"],libs:bp=>bp.servoLib,wiring:bp=>[["L298N Driver","12V / GND / IN1-IN4",`Batt+ / Common GND / ${bp.mPins.join(", ")}`,"Unique motor pins (no TRIG collision)"],["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Looks ahead"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Looks left & right"]],code:(m,d,bp)=>`${bp.servoInc}\n\nconst int M1 = ${bp.mPins[0]}, M2 = ${bp.mPins[1]}, M3 = ${bp.mPins[2]}, M4 = ${bp.mPins[3]};\nServo hd;\n\nlong pingCm() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long d = pulseIn(${bp.echo}, HIGH, 24000UL);\n  return d == 0 ? 250 : (long)(d * 0.0343f * 0.5f);\n}\n\nvoid drv(bool a, bool b, bool c, bool d) {\n  digitalWrite(M1, a); digitalWrite(M2, b);\n  digitalWrite(M3, c); digitalWrite(M4, d);\n}\n\nvoid setup() {\n  pinMode(M1, OUTPUT); pinMode(M2, OUTPUT); pinMode(M3, OUTPUT); pinMode(M4, OUTPUT);\n  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);\n  hd.attach(${bp.servo}); hd.write(90);\n  delay(400);\n}\n\nvoid loop() {\n  if (pingCm() > 24) { drv(1, 0, 1, 0); delay(50); return; }\n  drv(0, 0, 0, 0);\n  hd.write(150); delay(240); long l = pingCm();\n  hd.write(30);  delay(240); long r = pingCm();\n  hd.write(90);\n  if (l > r) drv(0, 1, 1, 0); else drv(1, 0, 0, 1);\n  delay(380); drv(0, 0, 0, 0);\n}`},
-  {id:"gps_waypoint",tier:3,domain:"Geomatics",title:"GPS Waypoint Distance & Speedometer",desc:"Calculates live speed (km/h) and distance to a target latitude/longitude coordinate.",simple:"Place the NEO-6M GPS near a window or outdoors. Once locked onto satellites, it shows your speed and distance to a saved waypoint.",req:[SLOT.MCU,"gps",SLOT.DISP],libs:()=>"TinyGPSPlus + LiquidCrystal_I2C",wiring:bp=>[["NEO-6M GPS","VCC / GND / TX / RX",`3.3V / GND / D4 / D3`,"Test outdoors"],["Display / Serial","Output",`${bp.i2c} or USB`,"Speed & target km"]],code:m=>m==="serial"?`#include <SoftwareSerial.h>\n#include <TinyGPSPlus.h>\n\nSoftwareSerial gs(4, 3);\nTinyGPSPlus g;\n\nvoid setup() {\n  Serial.begin(9600);\n  gs.begin(9600);\n}\n\nvoid loop() {\n  while (gs.available()) g.encode(gs.read());\n  static unsigned long t = 0;\n  if (millis() - t > 1000) {\n    t = millis();\n    if (g.location.isValid()) {\n      double d = TinyGPSPlus::distanceBetween(g.location.lat(), g.location.lng(), 21.1458, 79.0882);\n      Serial.print(F("Speed: ")); Serial.print(g.speed.kmph(), 1);\n      Serial.print(F(" km/h | Dist: ")); Serial.print(d / 1000.0, 2); Serial.println(F(" km"));\n    } else {\n      Serial.print(F("Searching... Sats: ")); Serial.println(g.satellites.value());\n    }\n  }\n}`:`#include <SoftwareSerial.h>\n#include <TinyGPSPlus.h>\n${makeLcdHeader(m)}\n\nSoftwareSerial gs(4, 3);\nTinyGPSPlus g;\n\nvoid setup() {\n  gs.begin(9600);\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  while (gs.available()) g.encode(gs.read());\n  static unsigned long t = 0;\n  if (millis() - t > 1000) {\n    t = millis();\n    lcd.setCursor(0, 0);\n    if (g.location.isValid()) {\n      double d = TinyGPSPlus::distanceBetween(g.location.lat(), g.location.lng(), 21.1458, 79.0882);\n      lcd.print(F("SPD:")); lcd.print(g.speed.kmph(), 1); lcd.print(F("kmh  "));\n      lcd.setCursor(0, 1); lcd.print(F("TGT:")); lcd.print(d / 1000.0, 2); lcd.print(F("km   "));\n    } else {\n      lcd.print(F("ACQUIRING SATS.."));\n      lcd.setCursor(0, 1); lcd.print(F("SATS: ")); lcd.print(g.satellites.value()); lcd.print(F("   "));\n    }\n  }\n}`},
-  {id:"cnc_axis",tier:3,mech:"Requires 12V supply, 100uF cap on A4988 VMOT, and driver current tuning.",domain:"Mechatronics",title:"Homing-Enabled CNC Stepper Linear Stage",desc:"Auto-homes a NEMA 17 stepper against an optical limit switch and runs repeatable positioning moves.",simple:"Moves the stepper backward until it touches the IR limit switch (home), then cycles smoothly back and forth by exact step counts.",req:[SLOT.MCU,"stepper","ir_sensor"],libs:()=>"Built-in Arduino Core",wiring:bp=>[["A4988 Driver","VDD / GND / VMOT / DIR / STEP",`${bp.logic} / Common GND / 12V / D2 / D5`,"100uF cap on VMOT"],["IR Limit Switch","VCC / GND / OUT",`${bp.logic} / GND / ${bp.ir}`,"Home stop"]],code:(m,d,bp)=>`const int DIR_PIN = 2, STEP_PIN = 5, HOME_PIN = ${bp.ir};\n\nvoid moveSteps(long st, bool dir, int us) {\n  digitalWrite(DIR_PIN, dir);\n  for (long i = 0; i < st; i++) {\n    digitalWrite(STEP_PIN, HIGH); delayMicroseconds(us);\n    digitalWrite(STEP_PIN, LOW);  delayMicroseconds(us);\n  }\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(DIR_PIN, OUTPUT); pinMode(STEP_PIN, OUTPUT);\n  pinMode(HOME_PIN, INPUT_PULLUP);\n  digitalWrite(DIR_PIN, LOW);\n  while (digitalRead(HOME_PIN) == HIGH) {\n    digitalWrite(STEP_PIN, HIGH); delayMicroseconds(900);\n    digitalWrite(STEP_PIN, LOW);  delayMicroseconds(900);\n  }\n  moveSteps(50, HIGH, 800);\n  Serial.println(F("Homed"));\n}\n\nvoid loop() {\n  moveSteps(400, HIGH, 650); delay(800);\n  moveSteps(400, LOW, 650);  delay(800);\n}`},
-  {id:"water_clarity_temp",tier:2,domain:"Water Quality",title:"Water Clarity & Waterproof Temp Monitor",desc:"Checks how muddy or clear a water tank is and measures exact water temperature.",simple:"Dip the turbidity sensor and waterproof DS18B20 probe into a sample. It shows clarity % and water temperature in C.",req:[SLOT.MCU,"turbidity","ds18b20",SLOT.DISP],libs:()=>"OneWire + DallasTemperature + LiquidCrystal_I2C",wiring:bp=>[["Turbidity Sensor","VCC / GND / OUT",`5V / GND / ${bp.analogPool[0]}`,"Measures water clarity"],["DS18B20 Probe","VCC / GND / DATA",`${bp.logic} / GND / ${bp.ds}`,"Waterproof (4.7k resistor)"]],code:(m,d,bp)=>{const tPin=bp.analogPool[0];return m==="mobile"?wrapEsp32MobileCode("Water Clarity",{decls:`#include <OneWire.h>\n#include <DallasTemperature.h>\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);`,setup:`  wt.begin();`,loop:`  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int clr = map(constrain(analogRead(${tPin}), 0, ${bp.adcMax}), 0, ${bp.adcMax}, 0, 100);`},"clr < 45 || (c != -127.0f && c > 35.0f)",`String("Clarity: ") + clr + "% | Temp: " + (c == -127.0f ? String("ERR") : String(c, 1) + " C")`):m==="serial"?`#include <OneWire.h>\n#include <DallasTemperature.h>\n\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);\n\nvoid setup() {\n  Serial.begin(115200);\n  wt.begin();\n}\n\nvoid loop() {\n  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int clr = map(analogRead(${tPin}), 0, ${bp.adcMax}, 0, 100);\n  Serial.print(F("Clarity: ")); Serial.print(clr);\n  Serial.print(F("% | Temp: "));\n  if (c == -127.0f) Serial.println(F("ERR")); else { Serial.print(c, 1); Serial.println(F(" C")); }\n  delay(1000);\n}`:`#include <OneWire.h>\n#include <DallasTemperature.h>\n${makeLcdHeader(m)}\n\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);\n\nvoid setup() {\n  wt.begin();\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int clr = map(analogRead(${tPin}), 0, ${bp.adcMax}, 0, 100);\n  lcd.setCursor(0, 0); lcd.print(F("CLARITY: ")); lcd.print(clr); lcd.print(F("%  "));\n  lcd.setCursor(0, 1); lcd.print(F("TEMP: "));\n  if (c == -127.0f) lcd.print(F("ERR   ")); else { lcd.print(c, 1); lcd.print(F(" C  ")); }\n  delay(1000);\n}`;}},
-  {id:"fire_gas_alarm",tier:2,domain:"Home Safety",title:"Smart Fire & Gas Leak Alarm",desc:"Watches for smoke or gas leaks and sounds a buzzer (or pushes mobile alerts on ESP32).",simple:"Place the gas sensor in a test area. When smoke/gas rises above threshold, the buzzer rings immediately.",req:[SLOT.MCU,"mq2","buzzer"],libs:()=>"Built-in Arduino Core",wiring:bp=>[["MQ-2 Gas Sensor","VCC / GND / AO",`5V / GND / ${bp.analogPool[0]}`,"Spots gas & smoke"],["Active Buzzer","+ / -",`${bp.buzz} / GND`,"Rings alarm"]],code:(m,d,bp)=>{const gPin=bp.analogPool[0],thr=Math.round(bp.adcMax*0.42);return m==="mobile"?wrapEsp32MobileCode("Gas Alarm",{setup:`  pinMode(${bp.buzz}, OUTPUT);`,loop:`  int gas = analogRead(${gPin});\n  if (gas > ${thr}) tone(${bp.buzz}, 2000, 300);`},`gas > ${thr}`,`String("Gas: ") + gas + (gas > ${thr} ? " DANGER" : " SAFE")`):`void setup() {\n  Serial.begin(9600);\n  pinMode(${bp.buzz}, OUTPUT);\n}\n\nvoid loop() {\n  int gas = analogRead(${gPin});\n  Serial.print(F("Gas: ")); Serial.println(gas);\n  if (gas > ${thr}) tone(${bp.buzz}, 2000, 250); else noTone(${bp.buzz});\n  delay(400);\n}`;}},
-  {id:"smart_gate",tier:2,domain:"Smart City",title:"Automatic Smart Parking Gate",desc:"Lifts a gate arm when a car arrives and counts remaining parking slots.",simple:"When an object comes within 18 cm, the servo opens the gate to 90 degrees, reduces the free-slot counter by 1, and closes once clear.",req:[SLOT.MCU,SLOT.SONAR,SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Entry lane"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Gate arm"]],code:(m,d,bp)=>m==="serial"?`${bp.servoInc}\n\nServo g;\nbool op = false;\nint cars = 0;\n\nlong pingCm() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long u = pulseIn(${bp.echo}, HIGH, 24000UL);\n  return u == 0 ? 999 : (long)(u * 0.0343f * 0.5f);\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);\n  g.attach(${bp.servo}); g.write(0);\n}\n\nvoid loop() {\n  long cm = pingCm();\n  if (cm > 2 && cm <= 18 && !op && cars < 10) {\n    op = true; cars++; g.write(90);\n    Serial.print(F("OPEN | Slots: ")); Serial.println(10 - cars);\n    delay(2400);\n  } else if (cm > 24 && op) {\n    op = false; g.write(0); Serial.println(F("CLOSED")); delay(500);\n  }\n  delay(140);\n}`:`${bp.servoInc}\n${makeLcdHeader(m)}\n\nServo g;\nbool op = false;\nint cars = 0;\n\nlong pingCm() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long u = pulseIn(${bp.echo}, HIGH, 24000UL);\n  return u == 0 ? 999 : (long)(u * 0.0343f * 0.5f);\n}\n\nvoid ui(const __FlashStringHelper* s) {\n  lcd.setCursor(0, 0); lcd.print(F("GATE: ")); lcd.print(s);\n  lcd.setCursor(0, 1); lcd.print(F("SLOTS: ")); lcd.print(10 - cars); lcd.print(F("/10 "));\n}\n\nvoid setup() {\n  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);\n  g.attach(${bp.servo}); g.write(0);\n${makeLcdInit(m)}\n  ui(F("CLOSED"));\n}\n\nvoid loop() {\n  long cm = pingCm();\n  if (cm > 2 && cm <= 18 && !op && cars < 10) {\n    op = true; cars++; g.write(90); ui(F("OPEN  ")); delay(2400);\n  } else if (cm > 24 && op) {\n    op = false; g.write(0); ui(F("CLOSED")); delay(500);\n  }\n  delay(140);\n}`},
-  {id:"smart_plant",tier:2,domain:"Smart Farming",title:"Automatic Plant Watering System",desc:"Turns on a mini water pump when soil gets dry and stops once moist enough.",simple:"Push the soil sensor into a pot. Below 35% moisture, the pump switches ON; above 62%, it shuts OFF automatically.",req:[SLOT.MCU,"soil",SLOT.RELAY,"pump",SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["Soil Sensor","VCC / GND / AO",`${bp.logic} / GND / ${bp.analogPool[0]}`,"In plant soil"],["Relay Module","VCC / GND / IN",`${bp.logic} / GND / ${bp.relay}`,"Switches pump"]],code:(m,d,bp)=>{const sPin=bp.analogPool[0];return m==="serial"?`bool pumping = false;\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(${bp.relay}, OUTPUT);\n  digitalWrite(${bp.relay}, HIGH);\n}\n\nvoid loop() {\n  int pct = map(constrain(analogRead(${sPin}), 0, ${bp.adcMax}), ${bp.adcMax}, 0, 0, 100);\n  if (pct < 35) pumping = true;\n  else if (pct > 62) pumping = false;\n  digitalWrite(${bp.relay}, pumping ? LOW : HIGH);\n  Serial.print(F("Soil: ")); Serial.print(pct);\n  Serial.println(pumping ? F("% | WATERING") : F("% | GOOD"));\n  delay(1000);\n}`:`${makeLcdHeader(m)}\n\nbool pumping = false;\n\nvoid setup() {\n  pinMode(${bp.relay}, OUTPUT);\n  digitalWrite(${bp.relay}, HIGH);\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  int pct = map(constrain(analogRead(${sPin}), 0, ${bp.adcMax}), ${bp.adcMax}, 0, 0, 100);\n  if (pct < 35) pumping = true;\n  else if (pct > 62) pumping = false;\n  digitalWrite(${bp.relay}, pumping ? LOW : HIGH);\n  lcd.setCursor(0, 0); lcd.print(F("SOIL: ")); lcd.print(pct); lcd.print(F("%    "));\n  lcd.setCursor(0, 1); lcd.print(pumping ? F("PUMP: WATERING  ") : F("PUMP: GOOD      "));\n  delay(1000);\n}`;}},
-  {id:"weather_station",tier:2,domain:"Weather",title:"Room Temperature & Humidity Monitor",desc:"Shows live room temperature and humidity %.",simple:"Connect DHT11 (compatible with 3.3V and 5V boards). Every 2 seconds it reports whole-number temperature and humidity.",req:[SLOT.MCU,"dht11",SLOT.DISP],libs:()=>"DHT + LiquidCrystal_I2C",wiring:bp=>[["DHT11 Sensor","VCC / GND / DATA",`${bp.logic} / GND / ${bp.dht}`,"3.3V & 5V safe"],["Display / Mobile / Serial","Output",`${bp.i2c} or USB/Wi-Fi`,"Shows C and %"]],code:(m,d,bp)=>m==="mobile"?wrapEsp32MobileCode("Weather Station",{decls:`#include <DHT.h>\nDHT dht(${bp.dht}, DHT11);`,setup:`  dht.begin();`,loop:`  float h = dht.readHumidity();\n  float t = dht.readTemperature();`},"!isnan(t) && t > 35.0f",`String("T: ") + (isnan(t) ? String("ERR") : String((int)t) + " C") + " | H: " + (isnan(h) ? String("ERR") : String((int)h) + "%")`):m==="serial"?`#include <DHT.h>\n\nDHT dht(${bp.dht}, DHT11);\n\nvoid setup() {\n  Serial.begin(9600);\n  dht.begin();\n}\n\nvoid loop() {\n  float h = dht.readHumidity();\n  float t = dht.readTemperature();\n  if (isnan(h) || isnan(t)) {\n    Serial.println(F("Sensor read error"));\n  } else {\n    Serial.print(F("Temp: ")); Serial.print((int)t);\n    Serial.print(F(" C | Hum: ")); Serial.print((int)h); Serial.println(F("%"));\n  }\n  delay(2000);\n}`:`#include <DHT.h>\n${makeLcdHeader(m)}\n\nDHT dht(${bp.dht}, DHT11);\n\nvoid setup() {\n  dht.begin();\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  float h = dht.readHumidity();\n  float t = dht.readTemperature();\n  lcd.setCursor(0, 0);\n  if (isnan(h) || isnan(t)) {\n    lcd.print(F("READ ERROR      "));\n  } else {\n    lcd.print(F("T:")); lcd.print((int)t); lcd.print(F("C H:")); lcd.print((int)h); lcd.print(F("%    "));\n  }\n  delay(2000);\n}`},
-  {id:"rfid_door",tier:2,domain:"Smart Security",title:"RFID Keycard Vault Latch (3-Strike Lockout)",desc:"Unlocks a servo deadbolt on a matching RFID card and triggers a 15-second lockout after 3 bad scans.",simple:"Tap an RFID tag on the reader. Matching cards unlock for 3 seconds; 3 wrong taps lock it out for 15 seconds.",req:[SLOT.MCU,"rfid",SLOT.SERVO,SLOT.DISP],libs:bp=>`MFRC522 + LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["RC522 RFID","3.3V / GND / SDA / SCK / MOSI / MISO / RST","3.3V / GND / D10 / D13 / D11 / D12 / D9","3.3V ONLY!"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Door bolt"]],code:(m,d,bp)=>{const ser=m==="serial"||m==="mobile";return `#include <SPI.h>\n#include <MFRC522.h>\n${bp.servoInc}\n${ser?"":makeLcdHeader(m)+"\n"}\nMFRC522 r(10, 9);\nServo bolt;\nint fails = 0;\n\nvoid setup() {\n  Serial.begin(9600);\n  SPI.begin(); r.PCD_Init();\n  bolt.attach(${bp.servo}); bolt.write(0);\n${ser?'  Serial.println(F("SCAN RFID CARD"));':`${makeLcdInit(m)}\n  lcd.print(F("SCAN RFID CARD"));`}\n}\n\nvoid loop() {\n  if (!r.PICC_IsNewCardPresent() || !r.PICC_ReadCardSerial()) return;\n  String u = "";\n  for (byte i = 0; i < r.uid.size; i++) { if (r.uid.uidByte[i] < 16) u += "0"; u += String(r.uid.uidByte[i], HEX); }\n  u.toUpperCase(); Serial.println(u);\n  if (u == "A1B2C3D4") {\n    fails = 0;\n${ser?'    Serial.println(F("GRANTED"));':'    lcd.clear(); lcd.print(F("GRANTED"));'}\n    bolt.write(90); delay(3000); bolt.write(0);\n  } else {\n    fails++;\n${ser?'    Serial.print(F("DENIED ")); Serial.println(fails);':'    lcd.clear(); lcd.print(F("DENIED ")); lcd.print(fails);'}\n    delay(fails >= 3 ? 15000 : 1500);\n    if (fails >= 3) fails = 0;\n  }\n${ser?'  Serial.println(F("SCAN RFID CARD"));':'  lcd.clear(); lcd.print(F("SCAN RFID CARD"));'}\n  r.PICC_HaltA();\n}`;}},
-  {id:"air_gesture",tier:2,domain:"Cool Gadget",title:"Contactless Hand-Wave Level Bar",desc:"Move your hand up and down above the ultrasonic sensor to slide a 0-100% bar without touching anything.",simple:"Point the ultrasonic sensor straight up. Hold your hand low (4 cm) for 0% and raise it (34 cm) for 100%.",req:[SLOT.MCU,SLOT.SONAR,SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Point straight up"],["Display / Serial","Output",`${bp.i2c} or USB`,"Shows live % bar"]],code:(m,d,bp)=>m==="serial"?`int pct = 50;\n\nlong pingCm() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long u = pulseIn(${bp.echo}, HIGH, 15000UL);\n  return u == 0 ? 999 : (long)(u * 0.0343f * 0.5f);\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);\n}\n\nvoid loop() {\n  long c = pingCm();\n  if (c >= 4 && c <= 34) pct = map(c, 4, 34, 0, 100);\n  Serial.print(F("Level: ")); Serial.print(pct); Serial.println(F("%"));\n  delay(120);\n}`:`${makeLcdHeader(m)}\n\nint pct = 50;\n\nlong pingCm() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long u = pulseIn(${bp.echo}, HIGH, 15000UL);\n  return u == 0 ? 999 : (long)(u * 0.0343f * 0.5f);\n}\n\nvoid setup() {\n  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  long c = pingCm();\n  if (c >= 4 && c <= 34) pct = map(c, 4, 34, 0, 100);\n  lcd.setCursor(0, 0); lcd.print(F("HAND LEVEL: ")); lcd.print(pct); lcd.print(F("% "));\n  lcd.setCursor(0, 1); int b = map(pct, 0, 100, 0, 16);\n  for (int i = 0; i < 16; i++) lcd.write(i < b ? 255 : ' ');\n  delay(80);\n}`},
-  {id:"distance_meter",tier:1,domain:"Beginner Tool",title:"Digital Tape Measure (cm & inches)",desc:"Point at any wall or desk to measure exact distance in cm and inches.",simple:"Reads distance from the ultrasonic sensor and shows cm and inches cleanly. Great starter build.",req:[SLOT.MCU,SLOT.SONAR,SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Point at flat wall"]],code:(m,d,bp)=>m==="serial"?`void setup() {\n  Serial.begin(9600);\n  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);\n}\n\nvoid loop() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long u = pulseIn(${bp.echo}, HIGH, 30000UL);\n  float c = (u * 0.0343f) * 0.5f;\n  Serial.print(c, 1); Serial.print(F(" cm | "));\n  Serial.print(c / 2.54f, 1); Serial.println(F(" in"));\n  delay(200);\n}`:`${makeLcdHeader(m)}\n\nvoid setup() {\n  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  digitalWrite(${bp.trig}, LOW); delayMicroseconds(2);\n  digitalWrite(${bp.trig}, HIGH); delayMicroseconds(10);\n  digitalWrite(${bp.trig}, LOW);\n  unsigned long u = pulseIn(${bp.echo}, HIGH, 30000UL);\n  float c = (u * 0.0343f) * 0.5f;\n  lcd.setCursor(0, 0); lcd.print(F("CM: ")); lcd.print(c, 1); lcd.print(F("    "));\n  lcd.setCursor(0, 1); lcd.print(F("IN: ")); lcd.print(c / 2.54f, 1); lcd.print(F("    "));\n  delay(200);\n}`},
-  {id:"servo_bench",tier:1,domain:"Beginner Tool",title:"Smooth Servo Motor Tester",desc:"Sweeps your servo smoothly from 15 to 165 degrees and back while showing angle.",simple:"Tests whether your servo moves smoothly before building a robot arm or smart gate.",req:[SLOT.MCU,SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Motor under test"]],code:(m,d,bp)=>m==="serial"?`${bp.servoInc}\n\nServo s;\n\nvoid setup() {\n  Serial.begin(9600);\n  s.attach(${bp.servo});\n}\n\nvoid loop() {\n  for (int a = 15; a <= 165; a += 5) { s.write(a); Serial.println(a); delay(40); }\n  for (int a = 165; a >= 15; a -= 5) { s.write(a); Serial.println(a); delay(40); }\n}`:`${bp.servoInc}\n${makeLcdHeader(m)}\n\nServo s;\n\nvoid setup() {\n  s.attach(${bp.servo});\n${makeLcdInit(m)}\n}\n\nvoid loop() {\n  for (int a = 15; a <= 165; a += 5) { s.write(a); lcd.setCursor(0, 0); lcd.print(F("ANGLE: ")); lcd.print(a); lcd.print(F(" deg ")); delay(40); }\n  for (int a = 165; a >= 15; a -= 5) { s.write(a); lcd.setCursor(0, 0); lcd.print(F("ANGLE: ")); lcd.print(a); lcd.print(F(" deg ")); delay(40); }\n}`}
+  {id:"water_esp32_3v",tier:4,domain:"Water Quality (3.3V Safe)",title:"ESP32 Aquarium & Water Purity Guardian (TDS + Temp)",desc:"Checks water purity (TDS) and water temperature using 3.3V-safe sensors and sends alerts to your phone.",simple:"Dip the waterproof temperature probe and TDS purity probe into an aquarium or glass of water. Both work at 3.3V on ESP32—if water gets too warm or impure, it alerts your phone.",req:[SLOT.MCU,"tds_sensor","ds18b20",SLOT.DISP],libs:()=>"OneWire + DallasTemperature + LiquidCrystal_I2C",wiring:bp=>[["TDS Water Purity","VCC / GND / A",`${bp.logic} / GND / ${bp.analogPool[0]}`,"3.3V safe, measures ppm"],["DS18B20 Water Temp","VCC / GND / DATA",`${bp.logic} / GND / ${bp.ds}`,"Waterproof probe (4.7k resistor)"],["Display / Mobile / Serial","Output",`${bp.i2c} or Wi-Fi/USB`,"Live water status"]],code:(m,d,bp)=>{const p=bp.analogPool[0],vR=bp.logic==="3.3V"?"3.3f":"5.0f";return m==="mobile"?wrapEsp32MobileCode("Aquarium Water Guardian",{decls:`#include <OneWire.h>\n#include <DallasTemperature.h>\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);`,setup:`  wt.begin();`,loop:`  wt.requestTemperatures();\n  float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${p}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);`},"tds > 500 || (c != -127.0f && (c > 30.0f || c < 20.0f))",`String("TDS: ") + tds + " ppm | Temp: " + (c == -127.0f ? String("ERR") : String(c, 1) + " C")`):m==="serial"?`#include <OneWire.h>\n#include <DallasTemperature.h>\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);\nvoid setup(){ Serial.begin(115200); wt.begin(); }\nvoid loop(){\n  wt.requestTemperatures(); float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${p}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);\n  Serial.print(F("TDS: ")); Serial.print(tds); Serial.print(F(" ppm | Temp: "));\n  if(c == -127.0f) Serial.println(F("ERR")); else { Serial.print(c, 1); Serial.println(F(" C")); }\n  delay(1000);\n}`:`#include <OneWire.h>\n#include <DallasTemperature.h>\n${makeLcdHeader(m)}\nOneWire ow(${bp.ds});\nDallasTemperature wt(&ow);\nvoid setup(){ wt.begin(); ${makeLcdInit(m)} }\nvoid loop(){\n  wt.requestTemperatures(); float c = wt.getTempCByIndex(0);\n  int tds = (int)((analogRead(${p}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);\n  lcd.setCursor(0,0); lcd.print(F("TDS: ")); lcd.print(tds); lcd.print(F(" ppm   "));\n  lcd.setCursor(0,1); lcd.print(F("TEMP: ")); if(c==-127.0f) lcd.print(F("ERR    ")); else { lcd.print(c,1); lcd.print(F(" C   ")); }\n  delay(1000);\n}`;}},
+  {id:"water_quality_lab",tier:4,domain:"Water Quality (pH + TDS)",title:"Full Drinking Water Lab (pH + TDS)",desc:"Tests acidity (pH) and dissolved solids (TDS) and shows whether the sample is in the typical safe range.",simple:"Dip both probes into a water sample. Calibrate pH offset with pH 7 buffer; readings between 6.5-8.5 pH and under 500 ppm TDS are labeled SAFE.",req:[SLOT.MCU,SLOT.PH,"tds_sensor",SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["pH Sensor","VCC / GND / Po",`${bp.logic==="3.3V"?"3.3V (use Gravity V2)":"5V"} / GND / ${bp.analogPool[0]}`,"pH 6.5-8.5 safe range"],["TDS Purity Sensor","VCC / GND / A",`${bp.logic} / GND / ${bp.analogPool[1]||bp.analogPool[0]}`,"Dissolved solids (ppm)"],["Display / Mobile / Serial","Output",`${bp.i2c} or USB/Wi-Fi`,"Shows SAFE or CHECK"]],code:(m,d,bp)=>{const pPin=bp.analogPool[0],tPin=bp.analogPool[1]||bp.analogPool[0],vR=bp.logic==="3.3V"?"3.3f":"5.0f",mid=bp.logic==="3.3V"?"1.65f":"2.5f";const rL=`float ph = 7.0f + ((${mid} - (analogRead(${pPin}) * (${vR} / ${bp.adcMax}.0f))) / 0.18f);\n  int tds = (int)((analogRead(${tPin}) * (${vR} / ${bp.adcMax}.0f)) * 500.0f);\n  bool unsafe = (ph < 6.5f || ph > 8.5f || tds > 500);`;return m==="mobile"?wrapEsp32MobileCode("Drinking Water Lab",{loop:`  ${rL}`},"unsafe",`String("pH: ") + String(ph, 1) + " | TDS: " + tds + (unsafe ? " CHECK WATER" : " SAFE")`):m==="serial"?`void setup(){ Serial.begin(115200); }\nvoid loop(){\n  ${rL}\n  Serial.print(F("pH: ")); Serial.print(ph, 1); Serial.print(F(" | TDS: ")); Serial.print(tds);\n  Serial.println(unsafe ? F(" | CHECK") : F(" | SAFE")); delay(1000);\n}`:`${makeLcdHeader(m)}\nvoid setup(){ ${makeLcdInit(m)} }\nvoid loop(){\n  ${rL}\n  lcd.setCursor(0,0); lcd.print(F("pH:")); lcd.print(ph,1); lcd.print(F(" TDS:")); lcd.print(tds); lcd.print(F("  "));\n  lcd.setCursor(0,1); lcd.print(unsafe ? F("STATUS: CHECK!  ") : F("STATUS: SAFE    ")); delay(1000);\n}`;}},
+  {id:"kalman_ttc_radar",tier:4,domain:"Smart Radar",title:"Crash-Warning Speed & Distance Radar",desc:"Measures distance and approach speed with 1D Kalman smoothing, warning before fast impact.",simple:"Point the ultrasonic sensor at a moving hand or toy car. It smooths shaky readings, estimates approach speed, and warns when something closes in fast.",req:[SLOT.MCU,SLOT.SONAR,SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Face moving object"],["Display / Serial / Mobile","Output",`${bp.i2c} or USB/Wi-Fi`,"Distance, speed & warning"]],code:(m,d,bp)=>m==="mobile"?wrapEsp32MobileCode("Crash Radar",{decls:`float pingCm(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,25000UL);return u==0?200.0f:(u*0.0343f)*0.5f;}`,setup:`  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT);`,loop:`  float cm = pingCm();`},"cm < 25.0f",`String("Dist: ") + String(cm, 1) + " cm" + (cm < 25.0f ? " | WARNING" : " | SAFE")`):m==="serial"?`const int T=${bp.trig}, E=${bp.echo}; float xE=50, pE=10, pf=50; unsigned long pm=0;\nfloat pingCm(){digitalWrite(T,LOW);delayMicroseconds(2);digitalWrite(T,HIGH);delayMicroseconds(10);digitalWrite(T,LOW);unsigned long u=pulseIn(E,HIGH,25000UL);return u==0?-1:(u*0.0343f)*0.5f;}\nvoid setup(){ Serial.begin(115200); pinMode(T,OUTPUT); pinMode(E,INPUT); pm=millis(); }\nvoid loop(){\n  float r=pingCm(); unsigned long n=millis(); float dt=max(0.02f,(n-pm)/1000.0f); pm=n;\n  if(r>2 && r<300){ pE+=0.6f; float K=pE/(pE+4.5f); xE+=K*(r-xE); pE*=(1-K); float v=(pf-xE)/dt; pf=xE;\n    Serial.print(F("Dist: ")); Serial.print(xE,1); Serial.print(F(" cm | V: ")); Serial.print(v,0); Serial.println(v>8?F(" WARNING"):F(" SAFE")); }\n  delay(120);\n}`:`${makeLcdHeader(m)}\nconst int T=${bp.trig}, E=${bp.echo}; float xE=50, pE=10, pf=50; unsigned long pm=0;\nfloat pingCm(){digitalWrite(T,LOW);delayMicroseconds(2);digitalWrite(T,HIGH);delayMicroseconds(10);digitalWrite(T,LOW);unsigned long u=pulseIn(E,HIGH,25000UL);return u==0?-1:(u*0.0343f)*0.5f;}\nvoid setup(){ pinMode(T,OUTPUT); pinMode(E,INPUT); ${makeLcdInit(m)} pm=millis(); }\nvoid loop(){\n  float r=pingCm(); unsigned long n=millis(); float dt=max(0.02f,(n-pm)/1000.0f); pm=n;\n  if(r>2 && r<300){ pE+=0.6f; float K=pE/(pE+4.5f); xE+=K*(r-xE); pE*=(1-K); float v=(pf-xE)/dt; pf=xE;\n    lcd.setCursor(0,0); lcd.print(F("D:")); lcd.print(xE,1); lcd.print(F(" V:")); lcd.print(v,0); lcd.print(F("  "));\n    lcd.setCursor(0,1); lcd.print(v>8?F("CRASH WARNING!  "):F("PATH: SAFE      ")); }\n  delay(80);\n}`},
+  {id:"pid_stabilizer",tier:4,mech:"Requires a physical pivot rail + ping-pong ball and tuning Kp/Ki/Kd.",domain:"Control Theory",title:"Closed-Loop PID Ball-on-Beam Stabilizer",desc:"Tilts a seesaw beam with a servo to keep a rolling ball locked at an 18 cm setpoint using PID math.",simple:"Put a ping-pong ball on a tilted track with the ultrasonic sensor at one end. The servo tilts automatically to balance the ball at 18 cm.",req:[SLOT.MCU,SLOT.SONAR,SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Mounted at end of rail"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Tilts beam (90 deg level)"]],code:(m,d,bp)=>{const ser=m==="serial"||m==="mobile";return `${bp.servoInc}\n${ser?"":makeLcdHeader(m)+"\n"}Servo act; float SP=18, Kp=2.4f, Ki=0.08f, Kd=1.15f, I=0, lE=0; unsigned long lMs=0;\nfloat readDist(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,20000UL);return u==0?SP:(u*0.0343f)*0.5f;}\nvoid setup(){ Serial.begin(115200); pinMode(${bp.trig},OUTPUT); pinMode(${bp.echo},INPUT); act.attach(${bp.servo}); act.write(90); ${ser?"":makeLcdInit(m)} lMs=millis(); }\nvoid loop(){\n  unsigned long n=millis(); float dt=max(0.02f,(n-lMs)/1000.0f); lMs=n;\n  float p=constrain(readDist(),3.0f,38.0f), e=SP-p; I=constrain(I+e*dt,-30.0f,30.0f);\n  int a=constrain(90+(int)(Kp*e+Ki*I+Kd*((e-lE)/dt)),45,135); lE=e; act.write(a);\n${ser?'  Serial.print(F("Pos: ")); Serial.print(p,1); Serial.print(F(" | Ang: ")); Serial.println(a);':'  lcd.setCursor(0,0); lcd.print(F("POS:")); lcd.print(p,1); lcd.print(F("cm   ")); lcd.setCursor(0,1); lcd.print(F("ANG:")); lcd.print(a); lcd.print(F(" deg  "));'}\n  delay(45);\n}`;}},
+  {id:"self_balancing_bot",tier:4,mech:"Requires a 2-wheel tall chassis, high-mounted battery, and PID tuning.",domain:"Dynamic Robotics",title:"Self-Balancing Inverted Pendulum Robot (IMU + PID)",desc:"Fuses MPU-6050 accelerometer and gyro readings via a complementary filter to stay upright on two wheels.",simple:"Reads tilt angle 200 times a second from MPU-6050 and drives the wheels forward or backward to stop the robot from falling over.",req:[SLOT.MCU,"mpu6050","l298n","bo_motors"],libs:()=>"Wire",wiring:bp=>[["MPU-6050 IMU","VCC / GND / SDA / SCL",`${bp.logic} / GND / ${bp.i2c}`,"Flat at chassis center"],["L298N Driver","12V / GND / IN1-4 / ENA,ENB",`Batt+ / GND / ${bp.mPins.join(",")} / ${bp.mPwm.join(",")}`,"Tie Batt GND to board GND"]],code:(m,d,bp)=>`#include <Wire.h>\nfloat ang=0, eSum=0, lE=0; unsigned long pUs=0;\nvoid drv(int p){ bool f=p>=0; int s=constrain(abs(p),0,255); digitalWrite(${bp.mPins[0]},f); digitalWrite(${bp.mPins[1]},!f); digitalWrite(${bp.mPins[2]},f); digitalWrite(${bp.mPins[3]},!f); analogWrite(${bp.mPwm[0]},s); analogWrite(${bp.mPwm[1]},s); }\nvoid setup(){ Serial.begin(115200); Wire.begin(); Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission(true); int pins[6]={${bp.mPins.join(",")},${bp.mPwm.join(",")}}; for(int i=0;i<6;i++) pinMode(pins[i],OUTPUT); pUs=micros(); }\nvoid loop(){\n  unsigned long n=micros(); float dt=(n-pUs)/1000000.0f; if(dt<0.005f) return; pUs=n;\n  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false); Wire.requestFrom(0x68,14,true);\n  Wire.read(); Wire.read(); int16_t ay=(Wire.read()<<8)|Wire.read(); int16_t az=(Wire.read()<<8)|Wire.read(); Wire.read(); Wire.read(); int16_t gx=(Wire.read()<<8)|Wire.read();\n  ang=0.98f*(ang+(gx/131.0f)*dt)+0.02f*(atan2(ay,az)*57.3f); if(abs(ang)>42){ drv(0); eSum=0; return; }\n  float e=-ang; eSum=constrain(eSum+e*dt,-40,40); float out=26*e+0.8f*eSum+1.4f*((e-lE)/dt); lE=e; drv((int)out);\n}`},
+  {id:"lora_disaster_mesh",tier:4,domain:"Long-Range RF",title:"Off-Grid LoRa GPS Disaster Rescue Beacon",desc:"Broadcasts GPS coordinates and temperature over kilometers via sub-GHz LoRa with no Wi-Fi or cell towers.",simple:"Reads your outdoor GPS location and temperature and beams SOS packets over long-range LoRa radio.",req:[SLOT.MCU,"lora","gps","dht11"],libs:()=>"LoRa + TinyGPSPlus + DHT",wiring:bp=>[["SX1278 LoRa","3.3V / GND / NSS / RST / DIO0","3.3V / GND / D10 / D9 / D2","3.3V ONLY!"],["NEO-6M GPS","VCC / GND / TX / RX","3.3V / GND / D4 / D3","9600 baud"],["DHT11 Sensor","VCC / GND / DATA",`${bp.logic} / GND / ${bp.dht}`,"Air temp"]],code:(m,d,bp)=>`#include <SPI.h>\n#include <LoRa.h>\n#include <SoftwareSerial.h>\n#include <TinyGPSPlus.h>\n#include <DHT.h>\nSoftwareSerial gs(4,3); TinyGPSPlus gps; DHT dht(${bp.dht},DHT11); uint32_t pktId=0;\nvoid setup(){ Serial.begin(9600); gs.begin(9600); dht.begin(); LoRa.setPins(10,9,2); if(!LoRa.begin(433E6)) while(1); LoRa.setSpreadingFactor(10); }\nvoid loop(){\n  while(gs.available()) gps.encode(gs.read());\n  static unsigned long t=0; if(millis()-t>4000){ t=millis(); String p="SOS#"+String(++pktId)+"|"+String(gps.location.lat(),5)+","+String(gps.location.lng(),5)+"|T:"+String((int)dht.readTemperature()); LoRa.beginPacket(); LoRa.print(p); LoRa.endPacket(); Serial.println(p); }\n}`},
+  {id:"edge_ai_vision",tier:4,domain:"Edge AI Vision",title:"Edge AI OpenCV Object-Tracking Pan-Tilt Sentry",desc:"Runs live face/object tracking on Raspberry Pi 5 or Jetson to compute pan angle toward the target.",simple:"Uses a Pi/Jetson camera with OpenCV to detect a face in real time and compute the servo pan angle to keep it centered.",req:[SLOT.PRO_CPU,"camera",SLOT.SERVO],libs:()=>"Python 3 + opencv-python + gpiozero",ext:"py",wiring:()=>[["Camera Module","CSI / USB3","CAM0 / USB3","Live video"],["Pan Servo","VCC / GND / PWM","Ext 5V / Common GND / GPIO 18","Tie Ext GND to Pi/Jetson GND"]],code:()=>`import cv2\ncap = cv2.VideoCapture(0)\ncascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")\npan = 90.0\nwhile True:\n    ok, frame = cap.read()\n    if not ok: break\n    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)\n    hits = cascade.detectMultiScale(gray, 1.2, 5, minSize=(60, 60))\n    if len(hits):\n        x, y, w, h = max(hits, key=lambda b: b[2] * b[3])\n        pan = max(15.0, min(165.0, pan - 0.06 * ((x + w / 2) - frame.shape[1] / 2)))\n        cv2.rectangle(frame, (x, y), (x + w, y + h), (0, 229, 255), 2)\n    cv2.imshow("AI Sentry", frame)\n    if cv2.waitKey(1) & 0xFF == ord("q"): break\ncap.release(); cv2.destroyAllWindows()`},
+  {id:"lidar_2d_mapper",tier:4,mech:"Requires a 2WD/4WD chassis and separate motor battery pack.",domain:"Autonomous Mapping",title:"2D LiDAR Autonomous Room Mapper",desc:"Streams 360-degree RPLIDAR laser scans into left, front, and right clearance decisions.",simple:"Spins a 2D laser scanner to check front, left, and right wall distances and prints the safest driving direction.",req:[SLOT.PRO_CPU,"rplidar","l298n"],libs:()=>"Python 3 + rplidar-roboticia",ext:"py",wiring:()=>[["RPLIDAR A1","USB UART","USB Port","360 deg scan"],["L298N Driver","12V / GND / IN1-4","Batt+ / GND / GPIO 17,27,22,23","Tie Batt GND to Pi GND"]],code:()=>`from rplidar import RPLidar\nlidar = RPLidar("/dev/ttyUSB0")\ntry:\n    for scan in lidar.iter_scans(max_buf_meas=500):\n        f, l, r = 9999, 9999, 9999\n        for (_, a, mm) in scan:\n            if mm < 150: continue\n            if a < 30 or a > 330: f = min(f, mm)\n            elif 30 <= a <= 120: r = min(r, mm)\n            elif 240 <= a <= 330: l = min(l, mm)\n        print(f"F:{f:.0f} L:{l:.0f} R:{r:.0f} => {'FWD' if f > 650 else ('LEFT' if l > r else 'RIGHT')}")\nfinally:\n    lidar.stop(); lidar.disconnect()`},
+  {id:"jetson_slam",tier:4,mech:"Requires an AMR chassis, UBEC power distribution, and ROS 2 workspace.",domain:"3D SLAM AMR",title:"Autonomous 3D SLAM Mobile Robot (ROS 2 + Jetson)",desc:"Subscribes to 3D LiDAR odometry on Jetson Orin Nano for autonomous indoor navigation.",simple:"Connects a 3D SLAM LiDAR to Jetson Orin Nano and logs live X, Y, Z robot position inside ROS 2.",req:["jetson","aurora3d","lipo3s"],libs:()=>"ROS 2 + Slamtec Aurora SDK",ext:"py",wiring:()=>[["Aurora S 3D","Ethernet / USB-C","Jetson LAN / USB3","3D LiDAR"],["3S LiPo + Buck","12V-19V / GND","Jetson Power","XT60 + inline fuse"]],code:()=>`import rclpy\nfrom rclpy.node import Node\nfrom nav_msgs.msg import Odometry\nclass SlamNode(Node):\n    def __init__(self):\n        super().__init__("slam_odometry_listener")\n        self.sub = self.create_subscription(Odometry, "/slam/odom", self.cb, 10)\n    def cb(self, msg):\n        p = msg.pose.pose.position\n        self.get_logger().info(f"Pose X={p.x:.2f} Y={p.y:.2f} Z={p.z:.2f}")\nrclpy.init(); node = SlamNode(); rclpy.spin(node); node.destroy_node(); rclpy.shutdown()`},
+  {id:"target_lock_sonar",tier:3,domain:"Active Radar",title:"Auto-Tracking Radar Turret",desc:"Sweeps left and right like a radar dish, stops on a nearby target, tracks it, and supports LCD, Serial, or Mobile alerts.",simple:"Mount the ultrasonic sensor on the servo motor. It sweeps back and forth—when your hand enters range (45 cm), it locks on, tracks left or right, and can alert your phone on ESP32.",req:[SLOT.MCU,SLOT.SONAR,SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Mounted on servo arm"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Sweeps & tracks"],["Display / Serial / Mobile","Output",`${bp.i2c} or USB/Wi-Fi`,"SCAN vs LOCKED status"]],code:(m,d,bp)=>{if(m==="mobile")return wrapEsp32MobileCode("Radar Turret",{decls:`${bp.servoInc}\nServo tur; int a = 90, dir = 15;\nlong pingCm(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,24000UL);return u==0?400:(long)(u*0.0343f*0.5f);}`,setup:`  pinMode(${bp.trig}, OUTPUT); pinMode(${bp.echo}, INPUT); tur.attach(${bp.servo}); tur.write(a);`,loop:`  long c = pingCm(); bool locked = (c <= 45);\n  if (locked) { int lA = max(20, a - 15), rA = min(160, a + 15); tur.write(lA); delay(140); long lD = pingCm(); tur.write(rA); delay(160); long rD = pingCm(); if (lD < c && lD <= rD) a = lA; else if (rD < c) a = rA; tur.write(a); }\n  else { a += dir; if (a >= 160 || a <= 20) dir = -dir; tur.write(a); }`},"locked",`String(locked ? "LOCKED" : "SCAN") + " | Angle: " + a + " deg | Dist: " + c + " cm"`);const ser=m==="serial";return `${bp.servoInc}\n${ser?"":makeLcdHeader(m)+"\n"}Servo tur; int a = 90, dir = 10;\nlong pingCm(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,24000UL);return u==0?400:(long)(u*0.0343f*0.5f);}\nvoid setup(){ Serial.begin(9600); pinMode(${bp.trig},OUTPUT); pinMode(${bp.echo},INPUT); tur.attach(${bp.servo}); tur.write(a); ${ser?"":makeLcdInit(m)} }\nvoid loop(){\n  long c = pingCm();\n  if(c <= 45){ int lA=max(20,a-12), rA=min(160,a+12); tur.write(lA); delay(130); long lD=pingCm(); tur.write(rA); delay(160); long rD=pingCm(); if(lD<c&&lD<=rD) a=lA; else if(rD<c) a=rA; tur.write(a); ${ser?'Serial.print(F("LOCKED: ")); Serial.println(c);':'lcd.setCursor(0,0); lcd.print(F("LOCKED  ")); lcd.setCursor(0,1); lcd.print(c); lcd.print(F(" cm     "));'} delay(120); }\n  else { a+=dir; if(a>=160||a<=20) dir=-dir; tur.write(a); ${ser?'Serial.print(F("SCAN A: ")); Serial.println(a);':'lcd.setCursor(0,0); lcd.print(F("SCAN    ")); lcd.setCursor(0,1); lcd.print(a); lcd.print(F(" deg    "));'} delay(160); }\n}`;}},
+  {id:"oled_flight_horizon",tier:3,domain:"Avionics HUD",title:"6-Axis IMU Artificial Horizon HUD",desc:"Turns an MPU-6050 gyro/accelerometer into a live pitch & roll cockpit display on OLED or Serial.",simple:"Tilt the MPU-6050 sensor like an airplane—the horizon line tilts and moves live on your OLED screen (or prints pitch/roll in Serial Monitor).",req:[SLOT.MCU,"mpu6050",SLOT.DISP],libs:()=>"Adafruit SSD1306 + Adafruit GFX",wiring:bp=>[["MPU-6050 IMU","VCC / GND / SDA / SCL",`${bp.logic} / GND / ${bp.i2c}`,"I2C 0x68"],["0.96\" OLED","VCC / GND / SDA / SCL",`${bp.logic} / GND / ${bp.i2c}`,"Shared I2C 0x3C"]],code:m=>m==="serial"?`#include <Wire.h>\nvoid setup(){ Serial.begin(115200); Wire.begin(); Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission(true); }\nvoid loop(){\n  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false); Wire.requestFrom(0x68,6,true);\n  float ax=((int16_t)(Wire.read()<<8|Wire.read()))/16384.0f, ay=((int16_t)(Wire.read()<<8|Wire.read()))/16384.0f, az=((int16_t)(Wire.read()<<8|Wire.read()))/16384.0f;\n  Serial.print(F("Pitch: ")); Serial.print(atan2(-ax,sqrt(ay*ay+az*az))*57.3f,1); Serial.print(F(" | Roll: ")); Serial.println(atan2(ay,az)*57.3f,1); delay(100);\n}`:`#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\nAdafruit_SSD1306 o(128,64,&Wire,-1);\nvoid setup(){ Wire.begin(); Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission(true); if(!o.begin(SSD1306_SWITCHCAPVCC,0x3C)) for(;;); o.setTextColor(SSD1306_WHITE); }\nvoid loop(){\n  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false); Wire.requestFrom(0x68,6,true);\n  float ax=((int16_t)(Wire.read()<<8|Wire.read()))/16384.0f, ay=((int16_t)(Wire.read()<<8|Wire.read()))/16384.0f, az=((int16_t)(Wire.read()<<8|Wire.read()))/16384.0f;\n  float r=atan2(ay,az), p=atan2(-ax,sqrt(ay*ay+az*az))*57.3f; int cy=constrain(36+(int)(p*0.6f),14,58), dx=cos(r)*44, dy=sin(r)*44;\n  o.clearDisplay(); o.setCursor(0,0); o.print(F("P:")); o.print(p,0); o.print(F(" R:")); o.print(r*57.3f,0);\n  o.drawLine(64-dx,cy-dy,64+dx,cy+dy,SSD1306_WHITE); o.drawCircle(64,36,4,SSD1306_WHITE); o.display(); delay(40);\n}`},
+  {id:"active_gimbal",tier:3,domain:"Stabilization",title:"Active IMU Anti-Shake Gimbal Stabilizer",desc:"Reads roll tilt from MPU-6050 and counter-rotates a servo mount to keep a platform level.",simple:"Tilt the base frame left or right and the servo automatically turns the opposite direction to keep whatever is mounted on it flat.",req:[SLOT.MCU,"mpu6050",SLOT.SERVO],libs:bp=>`Wire + ${bp.servoLib}`,wiring:bp=>[["MPU-6050 IMU","VCC / GND / SDA / SCL",`${bp.logic} / GND / ${bp.i2c}`,"Mounted on frame"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Counter-rotates platform"]],code:(m,d,bp)=>`#include <Wire.h>\n${bp.servoInc}\nServo s; float sr=0;\nvoid setup(){ Serial.begin(115200); Wire.begin(); Wire.beginTransmission(0x68); Wire.write(0x6B); Wire.write(0); Wire.endTransmission(true); s.attach(${bp.servo}); s.write(90); }\nvoid loop(){\n  Wire.beginTransmission(0x68); Wire.write(0x3B); Wire.endTransmission(false); Wire.requestFrom(0x68,6,true);\n  Wire.read(); Wire.read(); int16_t ay=(Wire.read()<<8)|Wire.read(); int16_t az=(Wire.read()<<8)|Wire.read();\n  sr=sr*0.75f+(atan2(ay,az)*57.3f)*0.25f; s.write(constrain(90-(int)sr,15,165)); delay(20);\n}`},
+  {id:"esp32_mobile_hub",tier:3,domain:"Wi-Fi & Mobile (3.3V Safe)",title:"ESP32 Phone Alert Room Monitor (DHT11 + Mobile)",desc:"Reads live room temperature & humidity at 3.3V and sends HTTPS push alerts straight to your phone.",simple:"Connect DHT11 directly to ESP32 3.3V. Open the live page on your phone browser and get push notifications via ntfy if room temp passes 34 C.",req:[SLOT.WIFI,"dht11"],libs:()=>"ESP32 WiFi + HTTPClient + DHT",wiring:bp=>[["DHT11 Sensor","VCC / GND / DATA",`3.3V / GND / ${bp.dht}`,"Safe on 3.3V"],["Your Mobile","Wi-Fi + ntfy App","No wires","Receives HTTPS alerts"]],code:(m,d,bp)=>wrapEsp32MobileCode("Room Monitor",{decls:`#include <DHT.h>\nDHT dht(${bp.dht}, DHT11);`,setup:`  dht.begin();`,loop:`  float t = dht.readTemperature(); float h = dht.readHumidity();`},"!isnan(t) && t > 34.0f",`String("Temp: ") + (isnan(t) ? String("ERR") : String((int)t) + " C") + " | Hum: " + (isnan(h) ? String("ERR") : String((int)h) + "%")`)},
+  {id:"obstacle_bot",tier:3,mech:"Needs a 2WD/4WD car frame + battery pack for the motor driver.",domain:"Robot Car",title:"Self-Driving Obstacle Avoiding Car",desc:"Drives forward, stops before a wall, scans left and right, and steers down the open side (collision-free ESP32/Uno pins).",simple:"The car drives forward until its front sensor sees a wall closer than 24 cm. It stops, looks left and right, and turns toward the wider gap.",req:[SLOT.MCU,SLOT.SONAR,SLOT.SERVO,"l298n","bo_motors"],libs:bp=>bp.servoLib,wiring:bp=>[["L298N Driver","12V / GND / IN1-IN4",`Batt+ / Common GND / ${bp.mPins.join(", ")}`,"Unique motor pins (no TRIG collision)"],["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Looks ahead"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Looks left & right"]],code:(m,d,bp)=>`${bp.servoInc}\nconst int M1=${bp.mPins[0]}, M2=${bp.mPins[1]}, M3=${bp.mPins[2]}, M4=${bp.mPins[3]}; Servo hd;\nlong pingCm(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long d=pulseIn(${bp.echo},HIGH,24000UL);return d==0?250:(long)(d*0.0343f*0.5f);}\nvoid drv(bool a,bool b,bool c,bool d){digitalWrite(M1,a);digitalWrite(M2,b);digitalWrite(M3,c);digitalWrite(M4,d);}\nvoid setup(){ pinMode(M1,OUTPUT); pinMode(M2,OUTPUT); pinMode(M3,OUTPUT); pinMode(M4,OUTPUT); pinMode(${bp.trig},OUTPUT); pinMode(${bp.echo},INPUT); hd.attach(${bp.servo}); hd.write(90); delay(400); }\nvoid loop(){ if(pingCm()>24){drv(1,0,1,0);delay(50);return;} drv(0,0,0,0); hd.write(150);delay(240);long l=pingCm(); hd.write(30);delay(240);long r=pingCm(); hd.write(90); if(l>r)drv(0,1,1,0);else drv(1,0,0,1); delay(380); drv(0,0,0,0); }`},
+  {id:"gps_waypoint",tier:3,domain:"Geomatics",title:"GPS Waypoint Distance & Speedometer",desc:"Calculates live speed (km/h) and distance to a target latitude/longitude coordinate.",simple:"Place the NEO-6M GPS near a window or outdoors. Once locked onto satellites, it shows your speed and distance to a saved waypoint.",req:[SLOT.MCU,"gps",SLOT.DISP],libs:()=>"TinyGPSPlus + LiquidCrystal_I2C",wiring:bp=>[["NEO-6M GPS","VCC / GND / TX / RX","3.3V / GND / D4 / D3","Test outdoors"],["Display / Serial","Output",`${bp.i2c} or USB`,"Speed & target km"]],code:m=>m==="serial"?`#include <SoftwareSerial.h>\n#include <TinyGPSPlus.h>\nSoftwareSerial gs(4,3); TinyGPSPlus g;\nvoid setup(){ Serial.begin(9600); gs.begin(9600); }\nvoid loop(){\n  while(gs.available()) g.encode(gs.read());\n  static unsigned long t=0; if(millis()-t>1000){ t=millis(); if(g.location.isValid()){ double d=TinyGPSPlus::distanceBetween(g.location.lat(),g.location.lng(),21.1458,79.0882); Serial.print(g.speed.kmph(),1); Serial.print(F(" km/h | ")); Serial.print(d/1000.0,2); Serial.println(F(" km")); } else { Serial.print(F("Sats: ")); Serial.println(g.satellites.value()); } }\n}`:`#include <SoftwareSerial.h>\n#include <TinyGPSPlus.h>\n${makeLcdHeader(m)}\nSoftwareSerial gs(4,3); TinyGPSPlus g;\nvoid setup(){ gs.begin(9600); ${makeLcdInit(m)} }\nvoid loop(){\n  while(gs.available()) g.encode(gs.read());\n  static unsigned long t=0; if(millis()-t>1000){ t=millis(); lcd.setCursor(0,0); if(g.location.isValid()){ double d=TinyGPSPlus::distanceBetween(g.location.lat(),g.location.lng(),21.1458,79.0882); lcd.print(F("SPD:")); lcd.print(g.speed.kmph(),1); lcd.print(F("kmh  ")); lcd.setCursor(0,1); lcd.print(F("TGT:")); lcd.print(d/1000.0,2); lcd.print(F("km   ")); } else { lcd.print(F("ACQUIRING SATS..")); lcd.setCursor(0,1); lcd.print(F("SATS: ")); lcd.print(g.satellites.value()); lcd.print(F("   ")); } }\n}`},
+  {id:"cnc_axis",tier:3,mech:"Requires 12V supply, 100uF cap on A4988 VMOT, and driver current tuning.",domain:"Mechatronics",title:"Homing-Enabled CNC Stepper Linear Stage",desc:"Auto-homes a NEMA 17 stepper against an optical limit switch and runs repeatable positioning moves.",simple:"Moves the stepper backward until it touches the IR limit switch (home), then cycles smoothly back and forth by exact step counts.",req:[SLOT.MCU,"stepper","ir_sensor"],libs:()=>"Built-in Arduino Core",wiring:bp=>[["A4988 Driver","VDD / GND / VMOT / DIR / STEP",`${bp.logic} / Common GND / 12V / D2 / D5`,"100uF cap on VMOT"],["IR Limit Switch","VCC / GND / OUT",`${bp.logic} / GND / ${bp.ir}`,"Home stop"]],code:(m,d,bp)=>`const int DIR_PIN=2, STEP_PIN=5, HOME_PIN=${bp.ir};\nvoid moveSteps(long st,bool dir,int us){ digitalWrite(DIR_PIN,dir); for(long i=0;i<st;i++){ digitalWrite(STEP_PIN,HIGH); delayMicroseconds(us); digitalWrite(STEP_PIN,LOW); delayMicroseconds(us); } }\nvoid setup(){ Serial.begin(9600); pinMode(DIR_PIN,OUTPUT); pinMode(STEP_PIN,OUTPUT); pinMode(HOME_PIN,INPUT_PULLUP); digitalWrite(DIR_PIN,LOW); while(digitalRead(HOME_PIN)==HIGH){ digitalWrite(STEP_PIN,HIGH); delayMicroseconds(900); digitalWrite(STEP_PIN,LOW); delayMicroseconds(900); } moveSteps(50,HIGH,800); Serial.println(F("Homed")); }\nvoid loop(){ moveSteps(400,HIGH,650); delay(800); moveSteps(400,LOW,650); delay(800); }`},
+  {id:"water_clarity_temp",tier:2,domain:"Water Quality",title:"Water Clarity & Waterproof Temp Monitor",desc:"Checks how muddy or clear a water tank is and measures exact water temperature.",simple:"Dip the turbidity sensor and waterproof DS18B20 probe into a sample. It shows clarity % and water temperature in C.",req:[SLOT.MCU,"turbidity","ds18b20",SLOT.DISP],libs:()=>"OneWire + DallasTemperature + LiquidCrystal_I2C",wiring:bp=>[["Turbidity Sensor","VCC / GND / OUT",`5V / GND / ${bp.analogPool[0]}`,"Measures water clarity"],["DS18B20 Probe","VCC / GND / DATA",`${bp.logic} / GND / ${bp.ds}`,"Waterproof (4.7k resistor)"]],code:(m,d,bp)=>{const p=bp.analogPool[0];return m==="mobile"?wrapEsp32MobileCode("Water Clarity",{decls:`#include <OneWire.h>\n#include <DallasTemperature.h>\nOneWire ow(${bp.ds}); DallasTemperature wt(&ow);`,setup:`  wt.begin();`,loop:`  wt.requestTemperatures(); float c=wt.getTempCByIndex(0); int clr=map(constrain(analogRead(${p}),0,${bp.adcMax}),0,${bp.adcMax},0,100);`},"clr < 45 || (c != -127.0f && c > 35.0f)",`String("Clarity: ")+clr+"% | Temp: "+(c==-127.0f?String("ERR"):String(c,1)+" C")`):m==="serial"?`#include <OneWire.h>\n#include <DallasTemperature.h>\nOneWire ow(${bp.ds}); DallasTemperature wt(&ow);\nvoid setup(){ Serial.begin(115200); wt.begin(); }\nvoid loop(){ wt.requestTemperatures(); float c=wt.getTempCByIndex(0); int clr=map(analogRead(${p}),0,${bp.adcMax},0,100); Serial.print(F("Clarity: ")); Serial.print(clr); Serial.print(F("% | Temp: ")); if(c==-127.0f) Serial.println(F("ERR")); else { Serial.print(c,1); Serial.println(F(" C")); } delay(1000); }`:`#include <OneWire.h>\n#include <DallasTemperature.h>\n${makeLcdHeader(m)}\nOneWire ow(${bp.ds}); DallasTemperature wt(&ow);\nvoid setup(){ wt.begin(); ${makeLcdInit(m)} }\nvoid loop(){ wt.requestTemperatures(); float c=wt.getTempCByIndex(0); int clr=map(analogRead(${p}),0,${bp.adcMax},0,100); lcd.setCursor(0,0); lcd.print(F("CLARITY: ")); lcd.print(clr); lcd.print(F("%  ")); lcd.setCursor(0,1); lcd.print(F("TEMP: ")); if(c==-127.0f) lcd.print(F("ERR   ")); else { lcd.print(c,1); lcd.print(F(" C  ")); } delay(1000); }`;}},
+  {id:"fire_gas_alarm",tier:2,domain:"Home Safety",title:"Smart Fire & Gas Leak Alarm",desc:"Watches for smoke or gas leaks and sounds a buzzer (or pushes mobile alerts on ESP32).",simple:"Place the gas sensor in a test area. When smoke/gas rises above threshold, the buzzer rings immediately.",req:[SLOT.MCU,"mq2","buzzer"],libs:()=>"Built-in Arduino Core",wiring:bp=>[["MQ-2 Gas Sensor","VCC / GND / AO",`5V / GND / ${bp.analogPool[0]}`,"Spots gas & smoke"],["Active Buzzer","+ / -",`${bp.buzz} / GND`,"Rings alarm"]],code:(m,d,bp)=>{const p=bp.analogPool[0],thr=Math.round(bp.adcMax*0.42);return m==="mobile"?wrapEsp32MobileCode("Gas Alarm",{setup:`  pinMode(${bp.buzz}, OUTPUT);`,loop:`  int gas = analogRead(${p}); if (gas > ${thr}) tone(${bp.buzz}, 2000, 300);`},`gas > ${thr}`,`String("Gas: ") + gas + (gas > ${thr} ? " DANGER" : " SAFE")`):`void setup(){ Serial.begin(9600); pinMode(${bp.buzz}, OUTPUT); }\nvoid loop(){ int gas = analogRead(${p}); Serial.print(F("Gas: ")); Serial.println(gas); if(gas > ${thr}) tone(${bp.buzz}, 2000, 250); else noTone(${bp.buzz}); delay(400); }`;}},
+  {id:"smart_gate",tier:2,domain:"Smart City",title:"Automatic Smart Parking Gate",desc:"Lifts a gate arm when a car arrives and counts remaining parking slots.",simple:"When an object comes within 18 cm, the servo opens the gate to 90 degrees, reduces the free-slot counter by 1, and closes once clear.",req:[SLOT.MCU,SLOT.SONAR,SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Entry lane"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Gate arm"]],code:(m,d,bp)=>m==="serial"?`${bp.servoInc}\nServo g; bool op=false; int cars=0;\nlong pingCm(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,24000UL);return u==0?999:(long)(u*0.0343f*0.5f);}\nvoid setup(){ Serial.begin(9600); pinMode(${bp.trig},OUTPUT); pinMode(${bp.echo},INPUT); g.attach(${bp.servo}); g.write(0); }\nvoid loop(){ long cm=pingCm(); if(cm>2&&cm<=18&&!op&&cars<10){op=true;cars++;g.write(90);Serial.print(F("OPEN | Slots: "));Serial.println(10-cars);delay(2400);} else if(cm>24&&op){op=false;g.write(0);Serial.println(F("CLOSED"));delay(500);} delay(140); }`:`${bp.servoInc}\n${makeLcdHeader(m)}\nServo g; bool op=false; int cars=0;\nlong pingCm(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,24000UL);return u==0?999:(long)(u*0.0343f*0.5f);}\nvoid ui(const __FlashStringHelper* s){lcd.setCursor(0,0);lcd.print(F("GATE: "));lcd.print(s);lcd.setCursor(0,1);lcd.print(F("SLOTS: "));lcd.print(10-cars);lcd.print(F("/10 "));}\nvoid setup(){ pinMode(${bp.trig},OUTPUT); pinMode(${bp.echo},INPUT); g.attach(${bp.servo}); g.write(0); ${makeLcdInit(m)} ui(F("CLOSED")); }\nvoid loop(){ long cm=pingCm(); if(cm>2&&cm<=18&&!op&&cars<10){op=true;cars++;g.write(90);ui(F("OPEN  "));delay(2400);} else if(cm>24&&op){op=false;g.write(0);ui(F("CLOSED"));delay(500);} delay(140); }`},
+  {id:"smart_plant",tier:2,domain:"Smart Farming",title:"Automatic Plant Watering System",desc:"Turns on a mini water pump when soil gets dry and stops once moist enough.",simple:"Push the soil sensor into a pot. Below 35% moisture, the pump switches ON; above 62%, it shuts OFF automatically.",req:[SLOT.MCU,"soil",SLOT.RELAY,"pump",SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["Soil Sensor","VCC / GND / AO",`${bp.logic} / GND / ${bp.analogPool[0]}`,"In plant soil"],["Relay Module","VCC / GND / IN",`${bp.logic} / GND / ${bp.relay}`,"Switches pump"]],code:(m,d,bp)=>{const p=bp.analogPool[0];return m==="serial"?`bool pumping=false;\nvoid setup(){ Serial.begin(9600); pinMode(${bp.relay},OUTPUT); digitalWrite(${bp.relay},HIGH); }\nvoid loop(){ int pct=map(constrain(analogRead(${p}),0,${bp.adcMax}),${bp.adcMax},0,0,100); if(pct<35)pumping=true; else if(pct>62)pumping=false; digitalWrite(${bp.relay},pumping?LOW:HIGH); Serial.print(F("Soil: ")); Serial.print(pct); Serial.println(pumping?F("% WATERING"):F("% GOOD")); delay(1000); }`:`${makeLcdHeader(m)}\nbool pumping=false;\nvoid setup(){ pinMode(${bp.relay},OUTPUT); digitalWrite(${bp.relay},HIGH); ${makeLcdInit(m)} }\nvoid loop(){ int pct=map(constrain(analogRead(${p}),0,${bp.adcMax}),${bp.adcMax},0,0,100); if(pct<35)pumping=true; else if(pct>62)pumping=false; digitalWrite(${bp.relay},pumping?LOW:HIGH); lcd.setCursor(0,0); lcd.print(F("SOIL: ")); lcd.print(pct); lcd.print(F("%    ")); lcd.setCursor(0,1); lcd.print(pumping?F("PUMP: WATERING  "):F("PUMP: GOOD      ")); delay(1000); }`;}},
+  {id:"weather_station",tier:2,domain:"Weather",title:"Room Temperature & Humidity Monitor",desc:"Shows live room temperature and humidity %.",simple:"Connect DHT11 (compatible with 3.3V and 5V boards). Every 2 seconds it reports whole-number temperature and humidity.",req:[SLOT.MCU,"dht11",SLOT.DISP],libs:()=>"DHT + LiquidCrystal_I2C",wiring:bp=>[["DHT11 Sensor","VCC / GND / DATA",`${bp.logic} / GND / ${bp.dht}`,"3.3V & 5V safe"],["Display / Mobile / Serial","Output",`${bp.i2c} or USB/Wi-Fi`,"Shows C and %"]],code:(m,d,bp)=>m==="mobile"?wrapEsp32MobileCode("Weather Station",{decls:`#include <DHT.h>\nDHT dht(${bp.dht}, DHT11);`,setup:`  dht.begin();`,loop:`  float h=dht.readHumidity(); float t=dht.readTemperature();`},"!isnan(t) && t > 35.0f",`String("T: ")+(isnan(t)?String("ERR"):String((int)t)+" C")+" | H: "+(isnan(h)?String("ERR"):String((int)h)+"%")`):m==="serial"?`#include <DHT.h>\nDHT dht(${bp.dht},DHT11);\nvoid setup(){ Serial.begin(9600); dht.begin(); }\nvoid loop(){ float h=dht.readHumidity(), t=dht.readTemperature(); if(isnan(h)||isnan(t)) Serial.println(F("Read error")); else { Serial.print(F("Temp: ")); Serial.print((int)t); Serial.print(F(" C | Hum: ")); Serial.print((int)h); Serial.println(F("%")); } delay(2000); }`:`#include <DHT.h>\n${makeLcdHeader(m)}\nDHT dht(${bp.dht},DHT11);\nvoid setup(){ dht.begin(); ${makeLcdInit(m)} }\nvoid loop(){ float h=dht.readHumidity(), t=dht.readTemperature(); lcd.setCursor(0,0); if(isnan(h)||isnan(t)) lcd.print(F("READ ERROR      ")); else { lcd.print(F("T:")); lcd.print((int)t); lcd.print(F("C H:")); lcd.print((int)h); lcd.print(F("%    ")); } delay(2000); }`},
+  {id:"rfid_door",tier:2,domain:"Smart Security",title:"RFID Keycard Vault Latch (3-Strike Lockout)",desc:"Unlocks a servo deadbolt on a matching RFID card and triggers a 15-second lockout after 3 bad scans.",simple:"Tap an RFID tag on the reader. Matching cards unlock for 3 seconds; 3 wrong taps lock it out for 15 seconds.",req:[SLOT.MCU,"rfid",SLOT.SERVO,SLOT.DISP],libs:bp=>`MFRC522 + LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["RC522 RFID","3.3V / GND / SDA / SCK / MOSI / MISO / RST","3.3V / GND / D10 / D13 / D11 / D12 / D9","3.3V ONLY!"],["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Door bolt"]],code:(m,d,bp)=>{const ser=m==="serial"||m==="mobile";return `#include <SPI.h>\n#include <MFRC522.h>\n${bp.servoInc}\n${ser?"":makeLcdHeader(m)+"\n"}MFRC522 r(10,9); Servo bolt; int fails=0;\nvoid setup(){ Serial.begin(9600); SPI.begin(); r.PCD_Init(); bolt.attach(${bp.servo}); bolt.write(0); ${ser?'Serial.println(F("SCAN RFID"));':`${makeLcdInit(m)} lcd.print(F("SCAN RFID CARD"));`} }\nvoid loop(){ if(!r.PICC_IsNewCardPresent()||!r.PICC_ReadCardSerial()) return; String u=""; for(byte i=0;i<r.uid.size;i++){ if(r.uid.uidByte[i]<16) u+="0"; u+=String(r.uid.uidByte[i],HEX); } u.toUpperCase(); Serial.println(u); if(u=="A1B2C3D4"){ fails=0; ${ser?'Serial.println(F("GRANTED"));':'lcd.clear(); lcd.print(F("GRANTED"));'} bolt.write(90); delay(3000); bolt.write(0); } else { fails++; ${ser?'Serial.print(F("DENIED ")); Serial.println(fails);':'lcd.clear(); lcd.print(F("DENIED ")); lcd.print(fails);'} delay(fails>=3?15000:1500); if(fails>=3) fails=0; } ${ser?'Serial.println(F("SCAN RFID"));':'lcd.clear(); lcd.print(F("SCAN RFID CARD"));'} r.PICC_HaltA(); }`;}},
+  {id:"air_gesture",tier:2,domain:"Cool Gadget",title:"Contactless Hand-Wave Level Bar",desc:"Move your hand up and down above the ultrasonic sensor to slide a 0-100% bar without touching anything.",simple:"Point the ultrasonic sensor straight up. Hold your hand low (4 cm) for 0% and raise it (34 cm) for 100%.",req:[SLOT.MCU,SLOT.SONAR,SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Point straight up"],["Display / Serial","Output",`${bp.i2c} or USB`,"Shows live % bar"]],code:(m,d,bp)=>m==="serial"?`int pct=50;\nlong pingCm(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,15000UL);return u==0?999:(long)(u*0.0343f*0.5f);}\nvoid setup(){ Serial.begin(9600); pinMode(${bp.trig},OUTPUT); pinMode(${bp.echo},INPUT); }\nvoid loop(){ long c=pingCm(); if(c>=4&&c<=34) pct=map(c,4,34,0,100); Serial.print(F("Level: ")); Serial.print(pct); Serial.println(F("%")); delay(120); }`:`${makeLcdHeader(m)}\nint pct=50;\nlong pingCm(){digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,15000UL);return u==0?999:(long)(u*0.0343f*0.5f);}\nvoid setup(){ pinMode(${bp.trig},OUTPUT); pinMode(${bp.echo},INPUT); ${makeLcdInit(m)} }\nvoid loop(){ long c=pingCm(); if(c>=4&&c<=34) pct=map(c,4,34,0,100); lcd.setCursor(0,0); lcd.print(F("HAND LEVEL: ")); lcd.print(pct); lcd.print(F("% ")); lcd.setCursor(0,1); int b=map(pct,0,100,0,16); for(int i=0;i<16;i++) lcd.write(i<b?255:' '); delay(80); }`},
+  {id:"distance_meter",tier:1,domain:"Beginner Tool",title:"Digital Tape Measure (cm & inches)",desc:"Point at any wall or desk to measure exact distance in cm and inches.",simple:"Reads distance from the ultrasonic sensor and shows cm and inches cleanly. Great starter build.",req:[SLOT.MCU,SLOT.SONAR,SLOT.DISP],libs:()=>"LiquidCrystal_I2C",wiring:bp=>[["Ultrasonic Sensor","VCC / GND / TRIG / ECHO",`${bp.logic} / GND / ${bp.trig} / ${bp.echo}`,"Point at flat wall"]],code:(m,d,bp)=>m==="serial"?`void setup(){ Serial.begin(9600); pinMode(${bp.trig},OUTPUT); pinMode(${bp.echo},INPUT); }\nvoid loop(){ digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,30000UL);float c=(u*0.0343f)*0.5f;Serial.print(c,1);Serial.print(F(" cm | "));Serial.print(c/2.54f,1);Serial.println(F(" in"));delay(200); }`:`${makeLcdHeader(m)}\nvoid setup(){ pinMode(${bp.trig},OUTPUT); pinMode(${bp.echo},INPUT); ${makeLcdInit(m)} }\nvoid loop(){ digitalWrite(${bp.trig},LOW);delayMicroseconds(2);digitalWrite(${bp.trig},HIGH);delayMicroseconds(10);digitalWrite(${bp.trig},LOW);unsigned long u=pulseIn(${bp.echo},HIGH,30000UL);float c=(u*0.0343f)*0.5f;lcd.setCursor(0,0);lcd.print(F("CM: "));lcd.print(c,1);lcd.print(F("    "));lcd.setCursor(0,1);lcd.print(F("IN: "));lcd.print(c/2.54f,1);lcd.print(F("    "));delay(200); }`},
+  {id:"servo_bench",tier:1,domain:"Beginner Tool",title:"Smooth Servo Motor Tester",desc:"Sweeps your servo smoothly from 15 to 165 degrees and back while showing angle.",simple:"Tests whether your servo moves smoothly before building a robot arm or smart gate.",req:[SLOT.MCU,SLOT.SERVO,SLOT.DISP],libs:bp=>`LiquidCrystal_I2C + ${bp.servoLib}`,wiring:bp=>[["Servo Motor","Red / Brown / Orange",`5V / GND / ${bp.servo}`,"Motor under test"]],code:(m,d,bp)=>m==="serial"?`${bp.servoInc}\nServo s;\nvoid setup(){ Serial.begin(9600); s.attach(${bp.servo}); }\nvoid loop(){ for(int a=15;a<=165;a+=5){s.write(a);Serial.println(a);delay(40);} for(int a=165;a>=15;a-=5){s.write(a);Serial.println(a);delay(40);} }`:`${bp.servoInc}\n${makeLcdHeader(m)}\nServo s;\nvoid setup(){ s.attach(${bp.servo}); ${makeLcdInit(m)} }\nvoid loop(){ for(int a=15;a<=165;a+=5){s.write(a);lcd.setCursor(0,0);lcd.print(F("ANGLE: "));lcd.print(a);lcd.print(F(" deg "));delay(40);} for(int a=165;a>=15;a-=5){s.write(a);lcd.setCursor(0,0);lcd.print(F("ANGLE: "));lcd.print(a);lcd.print(F(" deg "));delay(40);} }`}
 ];
 
 function evalReq(r){
@@ -1228,10 +1089,7 @@ function toggleComp(id){
   if(id==="mobile_alert"&&selectedKit.has("mobile_alert")&&!hasWifiBoard()){selectedKit.add("esp32");toast("Added ESP32 for Mobile Alerts!");}
   if(!hasWifiBoard()&&selectedKit.has("mobile_alert"))selectedKit.delete("mobile_alert");
   const c=getComp(id);
-  if(selectedKit.has(id)&&is5vBlockedOnEsp(c)){
-    const sw=SWAP_3V[c.id]?.to?getComp(SWAP_3V[c.id].to):null;
-    toast(`${c.name} needs 5V on ESP32${sw?` — swap to ${sw.name}!`:""}`);
-  }
+  if(selectedKit.has(id)&&is5vBlockedOnEsp(c)){const sw=SWAP_3V[c.id]?.to?getComp(SWAP_3V[c.id].to):null;toast(`${c.name} needs 5V on ESP32${sw?` — swap to ${sw.name}!`:""}`);}
   if(simulatedPartId===id)simulatedPartId=null;
   persistKit();renderRobotics();
 }
@@ -1251,22 +1109,14 @@ function renderStandardGroups(){
   const wifiOn=hasWifiBoard();
   document.getElementById("standardGroups").innerHTML=["PCB & Boards","LCD & Displays","Sensors & Actuators"].map(g=>{
     const items=COMPONENTS.filter(c=>c.std===g&&(!c.espOnly||wifiOn));
-    return `<div class="std-box"><h3>${g}${g==="LCD & Displays"&&wifiOn?" (ESP32 MOBILE!)":""}</h3><div class="chip-wrap">${items.map(c=>{
-      const sel=selectedKit.has(c.id),warn=sel&&is5vBlockedOnEsp(c),hint=!sel&&is5vBlockedOnEsp(c);
-      return `<button class="comp-chip ${c.espOnly?"mobile-chip":""} ${sel?"selected":""} ${warn?"v-warn":""}" onclick="toggleComp('${c.id}')"><span>${escHtml(c.name)}</span><span class="price ${c.price===0?"free":""}">${fmtPriceTag(c)}</span>${warn?`<span class="v5-tag">5V! Swap</span>`:hint?`<span class="v5-tag">5V</span>`:""}</button>`;
-    }).join("")}</div></div>`;
+    return `<div class="std-box"><h3>${g}${g==="LCD & Displays"&&wifiOn?" (ESP32 MOBILE!)":""}</h3><div class="chip-wrap">${items.map(c=>{const sel=selectedKit.has(c.id),warn=sel&&is5vBlockedOnEsp(c),hint=!sel&&is5vBlockedOnEsp(c);return `<button class="comp-chip ${c.espOnly?"mobile-chip":""} ${sel?"selected":""} ${warn?"v-warn":""}" onclick="toggleComp('${c.id}')"><span>${escHtml(c.name)}</span><span class="price ${c.price===0?"free":""}">${fmtPriceTag(c)}</span>${warn?`<span class="v5-tag">5V! Swap</span>`:hint?`<span class="v5-tag">5V</span>`:""}</button>`;}).join("")}</div></div>`;
   }).join("");
 }
-
 function renderSearch(){
   const q=(document.getElementById("compSearch").value||"").trim().toLowerCase();
   const m=COMPONENTS.filter(c=>!q||c.name.toLowerCase().includes(q)||c.cat.toLowerCase().includes(q)||String(c.price).includes(q)||(c.price===0&&"free".includes(q)));
-  document.getElementById("searchResults").innerHTML=m.length?m.map(c=>{
-    const s=selectedKit.has(c.id),warn=s&&is5vBlockedOnEsp(c),hint=!s&&is5vBlockedOnEsp(c),sw=SWAP_3V[c.id]?.to?getComp(SWAP_3V[c.id].to):null;
-    return `<div class="search-item ${s?"selected":""} ${warn?"v-warn":""}"><div><div class="sname">${escHtml(c.name)} ${warn?`<span class="v5-tag">5V!</span>`:hint?`<span class="v5-tag">5V</span>`:""}</div><div class="scat">${c.cat}${c.v===3?" • 3.3V Safe":c.v===5?" • Needs 5V":""}</div></div><div style="display:flex;gap:5px;align-items:center;flex-shrink:0;"><span class="sprice" style="${c.price===0?"color:var(--green);":""}">${fmtPriceTag(c)}</span>${warn&&sw?`<button class="green sm" onclick="swapPart('${c.id}','${sw.id}')">Swap</button>`:""}<button class="sm ${s?"danger":"primary"}" onclick="toggleComp('${c.id}')">${s?"Remove":"+ Add"}</button></div></div>`;
-  }).join(""):`<div style="color:var(--muted);font-size:12.5px;padding:8px;">No match — add below with + CUSTOM PART.</div>`;
+  document.getElementById("searchResults").innerHTML=m.length?m.map(c=>{const s=selectedKit.has(c.id),warn=s&&is5vBlockedOnEsp(c),hint=!s&&is5vBlockedOnEsp(c),sw=SWAP_3V[c.id]?.to?getComp(SWAP_3V[c.id].to):null;return `<div class="search-item ${s?"selected":""} ${warn?"v-warn":""}"><div><div class="sname">${escHtml(c.name)} ${warn?`<span class="v5-tag">5V!</span>`:hint?`<span class="v5-tag">5V</span>`:""}</div><div class="scat">${c.cat}${c.v===3?" • 3.3V Safe":c.v===5?" • Needs 5V":""}</div></div><div style="display:flex;gap:5px;align-items:center;flex-shrink:0;"><span class="sprice" style="${c.price===0?"color:var(--green);":""}">${fmtPriceTag(c)}</span>${warn&&sw?`<button class="green sm" onclick="swapPart('${c.id}','${sw.id}')">Swap</button>`:""}<button class="sm ${s?"danger":"primary"}" onclick="toggleComp('${c.id}')">${s?"Remove":"+ Add"}</button></div></div>`;}).join(""):`<div style="color:var(--muted);font-size:12.5px;padding:8px;">No match — add below with + CUSTOM PART.</div>`;
 }
-
 function renderCapabilityMatrix(){
   const h=a=>a.some(i=>selectedKit.has(i)),c=[];
   if(h(["uno","nano","mega","stm32"]))c.push("5V Arduino");
@@ -1331,17 +1181,8 @@ function renderRobotics(){
 
 function openSynthesizedBlueprint(){
   if(selectedKit.size<2)return toast("Pick at least 2 parts first!");
-  const parts=[...selectedKit].map(getComp).filter(Boolean);
-  const defMode=hasMobileOption()&&hasWifiBoard()?"mobile":(hasSerialOption()&&!hasHardwareDisplay()?"serial":"i2c_27");
-  customSynthProject={
-    id:"custom_synth",tier:4,domain:"Custom Build",title:`Custom Multi-Sensor Project (${parts.length} Parts)`,
-    desc:`Connects every active sensor and output in your kit with zero pin collisions.`,
-    simple:`Combines all your checked parts into one working sketch using unique board pins.`,req:[],
-    ext:parts.some(p=>p.id==="rpi5"||p.id==="jetson")?"py":"ino",
-    libs:(bp,m)=>stitchMultiSensorFirmware("Custom","Custom Multi-Sensor",parts,m||defMode,true).libs,
-    wiring:(bp,m)=>assignWiringRows(parts,p=>`Connected ${p.cat}`,m||defMode),
-    code:(m,d)=>stitchMultiSensorFirmware("Custom","Custom Multi-Sensor",parts,m,d).code
-  };
+  const parts=[...selectedKit].map(getComp).filter(Boolean),defMode=hasMobileOption()&&hasWifiBoard()?"mobile":(hasSerialOption()&&!hasHardwareDisplay()?"serial":"i2c_27");
+  customSynthProject={id:"custom_synth",tier:4,domain:"Custom Build",title:`Custom Multi-Sensor Project (${parts.length} Parts)`,desc:`Connects every active sensor and output in your kit with zero pin collisions.`,simple:`Combines all your checked parts into one working sketch using unique board pins.`,req:[],ext:parts.some(p=>p.id==="rpi5"||p.id==="jetson")?"py":"ino",libs:(bp,m)=>stitchMultiSensorFirmware("Custom","Custom Multi-Sensor",parts,m||defMode,true).libs,wiring:(bp,m)=>assignWiringRows(parts,p=>`Connected ${p.cat}`,m||defMode),code:(m,d)=>stitchMultiSensorFirmware("Custom","Custom Multi-Sensor",parts,m,d).code};
   populateScriptProjectSelect();openBlueprint("custom_synth");
 }
 
@@ -1354,7 +1195,6 @@ function getFilteredWiringAndLibs(p,mode,bp){
   else if(mode==="serial"&&p.ext!=="py"){rows=rows.filter(r=>!/lcd|oled|tft|mobile/i.test(r[0]));if(!rows.some(r=>/serial monitor/i.test(r[0])))rows.push(["USB Serial Monitor","USB Cable","Arduino IDE Serial Monitor","Live output on computer"]);libs=String(libs).replace(/LiquidCrystal_I2C\s*\+?\s*/gi,"").trim()||"Built-in Arduino Core";}
   return{rows,libs};
 }
-
 function openBlueprint(id){
   activeProjectId=id;const p=getActiveProject();if(!p)return;
   const tm=TIER_META[p.tier]||TIER_META[4];
@@ -1367,7 +1207,6 @@ function openBlueprint(id){
   document.getElementById("solverResult").innerHTML="";document.getElementById("errorInput").value="";
   refreshBlueprintCode();document.getElementById("blueprintModal").classList.add("open");
 }
-
 function refreshBlueprintCode(){
   const p=getActiveProject();if(!p)return;
   const bp=getBoardProfile(),mode=document.getElementById("lcdModeSelect").value,dbg=document.getElementById("serialDebugToggle").checked;
@@ -1377,7 +1216,7 @@ function refreshBlueprintCode(){
   const bad=[...selectedKit].map(getComp).filter(is5vBlockedOnEsp),vb=document.getElementById("bpVoltageBanner");
   if(bad.length){vb.style.display="block";vb.innerHTML=buildVoltageWarningHtml(bad);}else vb.style.display="none";
   const db=document.getElementById("bpDisplayBanner");
-  if(p.ext!=="py"&&mode==="mobile"){db.className="mobile-banner";db.style.display="block";db.innerHTML=`<strong>ON MOBILE (${bp.name} HTTPS):</strong> Enter your 2.4 GHz Wi-Fi in the sketch, install the free <strong>ntfy</strong> app, and subscribe to <code>${escHtml(getNtfyTopic())}</code>. Avoid sending private/sensitive data on public topics.`;}
+  if(p.ext!=="py"&&mode==="mobile"){db.className="mobile-banner";db.style.display="block";db.innerHTML=`<strong>ON MOBILE (${bp.name} HTTPS):</strong> Enter your 2.4 GHz Wi-Fi in the sketch, install the free <strong>ntfy</strong> app, and subscribe to <code>${escHtml(getNtfyTopic())}</code>.`;}
   else if(p.ext!=="py"&&mode==="serial"){db.className="serial-banner";db.style.display="block";db.innerHTML=`<strong>SERIAL MONITOR:</strong> Upload the sketch and open <strong>Arduino IDE -> Tools -> Serial Monitor</strong>.`;}
   else db.style.display="none";
   document.getElementById("bpWiring").innerHTML=rows.map(r=>`<tr><td><strong>${escHtml(r[0])}</strong></td><td>${escHtml(r[1])}</td><td style="color:var(--cyan);font-family:var(--mono);">${escHtml(r[2])}</td><td style="color:${/5V!|Swap|⚠️/i.test(r[3])?"#ff9cb0":"var(--muted)"};">${escHtml(r[3])}</td></tr>`).join("");
@@ -1387,7 +1226,87 @@ function copyBlueprintCode(){navigator.clipboard.writeText(document.getElementBy
 function copyBuildSheet(){const p=getActiveProject();if(!p)return;const bp=getBoardProfile(),mode=document.getElementById("lcdModeSelect").value,{rows,libs}=getFilteredWiringAndLibs(p,mode,bp);navigator.clipboard.writeText(`PROJECT: ${p.title}\nWHAT IT DOES: ${p.simple||p.desc}\nBOARD: ${bp.name} (${bp.logic}) | OUTPUT: ${mode.toUpperCase()}\nLIBRARIES: ${libs}\nWIRING:\n`+rows.map(r=>`- ${r[0]}: [${r[1]}] -> [${r[2]}] (${r[3]})`).join("\n")).then(()=>toast("Build Sheet copied!"));}
 function downloadIno(){const p=getActiveProject(),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([document.getElementById("bpCode").textContent],{type:"text/plain"}));a.download=(p?p.id:"project_sketch")+"."+(p?.ext||"ino");a.click();toast("Saved "+a.download);}
 
-/* ===================== SCRIPT GENERATOR ===================== */
+/* ===================== AUTO-ADAPTIVE SCRIPT & WORD COUNT LIMIT ENGINE ===================== */
+const savedWL=safeGet(WL_KEY,{limit:0,lock:false});
+let wordLimit=Number(savedWL.limit)||0,wordLimitLock=Boolean(savedWL.lock),lastAcceptedSpeechText="",wlDebounce=null;
+let activeSpeechSource={type:"sample",key:"messy"},customOriginText="";
+const countWords=txt=>(txt&&txt.trim())?txt.trim().split(/\s+/).length:0;
+
+function trimToExactWords(txt,limit){
+  if(!limit||limit<=0)return txt;
+  const words=txt.trim().split(/\s+/);
+  if(words.length<=limit)return txt.trim();
+  // Prefer keeping paragraph breaks while hitting exact word count
+  const re=/\S+/g;let m,c=0,cut=txt.length;
+  while((m=re.exec(txt))!==null){c++;if(c===limit){cut=m.index+m[0].length;break;}}
+  let out=txt.slice(0,cut).trim().replace(/[,;:\-]+$/,"");
+  if(!/[.!?]$/.test(out))out+=".";
+  return out;
+}
+
+function getProjectExpansionBlocks(p){
+  const bp=getBoardProfile(),mode=hasMobileOption()&&hasWifiBoard()?"mobile":(hasSerialOption()&&!hasHardwareDisplay()?"serial":"i2c_27");
+  const{rows,libs}=getFilteredWiringAndLibs(p,mode,bp);
+  const sensors=[...selectedKit].map(getComp).filter(c=>c&&c.cat.includes("Sensor")).map(c=>c.name);
+  const sList=sensors.length?sensors.join(", "):"calibrated electronic sensors";
+  const outDesc=mode==="mobile"?"HTTPS mobile phone alerts and a live browser dashboard":mode==="serial"?"the live USB Serial Monitor":"an on-board hardware display";
+  const wireSteps=rows.map(r=>`${r[0]} connects to ${r[2]} (${r[3]})`).join("; ");
+  const t=p.title,dom=p.domain;
+  return [
+    `To understand the engineering depth behind ${t}, consider how each stage of the signal chain operates in real time. The sensing layer gathers continuous physical measurements using ${sList}. Instead of reacting to a single noisy spike, the firmware filters incoming samples and validates them against realistic ${dom} limits before raising an alert.`,
+    `Hardware architecture was planned with strict electrical safety in mind. Running on the ${bp.name} at ${bp.logic} logic, every module was verified for voltage compatibility so that sensitive microcontroller pins are never over-driven. All power rails share a single common ground reference on the breadboard, which eliminates floating voltages and prevents random sensor drift during extended demonstrations.`,
+    `Let us walk through the pin-by-pin wiring map so any judge or teammate can inspect and reproduce the build quickly: ${wireSteps}. Assigning each sensor and actuator its own non-colliding pin guarantees that timers, analog converters, and communication buses never fight over the same line.`,
+    `On the software side, the sketch builds cleanly with ${libs}. Inside setup(), every peripheral initializes in a predictable order and confirms ready status over serial diagnostics. Inside loop(), non-blocking millis() timing ensures that sampling, alert handling, and output updates to ${outDesc} run smoothly without freezing the controller.`,
+    `Testing and calibration were central to making ${t} dependable beyond a classroom table. During bench testing, each sensor was exposed to both normal baseline conditions and deliberate fault triggers to confirm threshold accuracy and response speed. Edge cases such as disconnected probes, sudden environmental swings, and repeated trigger bursts were handled directly in code with clear error labels and alert cooldowns.`,
+    `Economic accessibility is another major strength of this prototype. Commercial ${dom} instruments frequently cost ten times more and lock users into closed subscriptions. By assembling modular off-the-shelf electronics with open-source firmware, ${t} delivers continuous automated monitoring at a fraction of commercial cost, making it practical for schools, small labs, homes, and community projects.`,
+    `Critics sometimes argue that student-built prototypes cannot match industrial reliability or long-term durability. However, the core physics and embedded control principles are identical: clean voltage regulation, filtered readings, deterministic thresholds, and clear user feedback. Moving from this breadboard or Zero PCB prototype to a weatherproof enclosure and custom soldered PCB is a straightforward next step.`,
+    `Looking ahead, ${t} is designed to scale cleanly. Future iterations can add long-term data logging to track daily and weekly trends, battery-plus-solar power for off-grid locations, and multi-node sensor networks that monitor several rooms or stations at once. Even in its current form, the system turns invisible environmental changes into clear, actionable information every second.`,
+    `During live operation, users do not need technical training to understand what is happening. Status messages on ${outDesc} immediately separate safe baselines from warning states, allowing rapid intervention before minor issues grow into costly damage or safety hazards. That focus on human clarity is what turns raw electronics into a genuinely useful tool.`,
+    `In summary, ${t} brings together thoughtful ${dom} design, safe ${bp.logic} hardware integration on the ${bp.name}, clean collision-free wiring, and dependable embedded code. Thank you for your time and attention—I would be glad to run a live sensor test or answer any questions about the circuit, calibration, or firmware.`
+  ];
+}
+
+function getEssayExpansionBlocks(topicLabel){
+  return [
+    `First, look closely at how hands-on engineering changes the way students learn core subjects. When learners wire sensors, debug real circuits, and measure physical values, abstract formulas from math and physics turn into visible cause-and-effect results they remember far longer than memorized textbook definitions.`,
+    `Second, modern microcontrollers and modular sensors have dramatically lowered the barrier to innovation. For less than the cost of a single traditional textbook, a student can build working environmental monitors, safety alarms, and automated prototypes that solve genuine local challenges at home and in school.`,
+    `Third, real-world problem solving builds resilience and clear communication. Hardware rarely works perfectly on the very first try; checking voltages, testing one sensor at a time, and fixing bugs teaches disciplined troubleshooting that transfers directly to science, engineering, and everyday decision-making.`,
+    `Opponents often worry that technical labs require expensive budgets or specialized instructors to run safely. However, open-source software, browser-based design tools, and low-voltage 3.3V and 5V starter kits allow almost any classroom to begin safely and scale up step by step as student confidence grows.`,
+    `Furthermore, integrating practical projects with structured writing and debate sharpens critical thinking. Builders must explain not only how a device works, but why it matters, what its limits are, and how it compares to existing alternatives—skills that matter in every career.`,
+    `Consider the community impact as well. Students who practice designing water quality checkers, smart irrigation systems, or air safety monitors begin seeing themselves as active problem-solvers rather than passive consumers of technology, creating projects that directly benefit families and neighborhoods.`,
+    `Finally, evidence from project-based STEM programs consistently highlights stronger engagement, better teamwork, and higher confidence across all age groups. By pairing accessible hardware with thoughtful planning and clear presentation, schools prepare students not just for exams, but for building practical solutions in the real world.`
+  ];
+}
+
+function buildTextForExactLimit(baseText,target,extraBlocks,topicTag){
+  if(!target||target<=0)return baseText;
+  let cur=baseText.trim();
+  let wc=countWords(cur);
+  if(wc===target)return cur;
+  if(wc>target)return trimToExactWords(cur,target);
+
+  const paras=cur?[cur]:[];
+  const pool=[...extraBlocks];
+  let idx=0,round=1;
+  while(countWords(paras.join("\n\n"))<target){
+    if(idx<pool.length){
+      paras.push(pool[idx++]);
+    }else{
+      const extraAngles=[
+        `From a practical testing standpoint (Phase ${round}), running ${topicTag} under repeated daily cycles confirms that readings remain stable across temperature changes, power resets, and continuous operation without manual recalibration.`,
+        `In real-world deployment scenario ${round}, placing ${topicTag} in an active environment demonstrates how fast automated feedback prevents small faults from turning into expensive failures while keeping daily operation effortless for non-technical users.`,
+        `Another key strength seen in evaluation round ${round} is maintainability: because every part of ${topicTag} is modular, individual sensors or power components can be inspected, replaced, or upgraded in minutes without rebuilding the entire system.`,
+        `Finally, documenting benchmark data in stage ${round} allows clear before-and-after comparisons, giving judges, teachers, and users transparent proof of how reliably ${topicTag} performs under everyday conditions.`
+      ];
+      paras.push(extraAngles[(idx-pool.length)%extraAngles.length]);
+      idx++;
+      if((idx-pool.length)%extraAngles.length===0)round++;
+      if(round>80)break;
+    }
+  }
+  return trimToExactWords(paras.join("\n\n"),target);
+}
+
 function populateScriptProjectSelect(){
   const sel=document.getElementById("scriptProjectSelect");if(!sel)return;
   const prev=sel.value,opts=[`<option value="">— Choose a robotics project —</option>`];
@@ -1397,6 +1316,7 @@ function populateScriptProjectSelect(){
   PROJECTS.forEach(p=>opts.push(`<option value="${p.id}">[T${p.tier}] ${escHtml(p.title)}</option>`));
   sel.innerHTML=opts.join("");if(prev&&[...sel.options].some(o=>o.value===prev))sel.value=prev;
 }
+
 function buildProjectScript(p,style){
   const bp=getBoardProfile(),mode=hasMobileOption()&&hasWifiBoard()?"mobile":(hasSerialOption()&&!hasHardwareDisplay()?"serial":"i2c_27");
   const{rows,libs}=getFilteredWiringAndLibs(p,mode,bp);
@@ -1409,21 +1329,133 @@ function buildProjectScript(p,style){
   if(style==="defense")return `Thank you for asking! With ${p.title}, our goal was dependable operation. First, ${p.simple||p.desc} Second, sensor voltages match the ${bp.name} (${bp.logic}) on unique pins with a common ground rail so readings stay steady on ${outDesc}.`;
   return `Hi everyone! Watch ${p.title} in action: ${p.simple||p.desc} Check the live updates on ${outDesc} as I test it right now!`;
 }
+
+function applyWordLimitNow(allowCustomExpand){
+  const b=document.getElementById("speechInput");if(!b)return;
+  if(wordLimit<=0){
+    // Restore natural full version when limit is cleared
+    if(activeSpeechSource.type==="project"){
+      const p=getProjectById(activeSpeechSource.id);
+      if(p){b.value=buildProjectScript(p,activeSpeechSource.style);lastAcceptedSpeechText=b.value;}
+    }else if(activeSpeechSource.type==="sample"&&SAMPLES[activeSpeechSource.key]){
+      b.value=SAMPLES[activeSpeechSource.key];lastAcceptedSpeechText=b.value;
+    }else if(activeSpeechSource.type==="custom"&&customOriginText&&countWords(customOriginText)>countWords(b.value)){
+      b.value=customOriginText;lastAcceptedSpeechText=b.value;
+    }
+    analyzeSpeech();return;
+  }
+  const prev=b.value;
+  let next=prev;
+  if(activeSpeechSource.type==="project"){
+    const p=getProjectById(activeSpeechSource.id);
+    if(p){
+      const base=buildProjectScript(p,activeSpeechSource.style);
+      next=buildTextForExactLimit(base,wordLimit,getProjectExpansionBlocks(p),p.title);
+    }
+  }else if(activeSpeechSource.type==="sample"&&SAMPLES[activeSpeechSource.key]){
+    const base=SAMPLES[activeSpeechSource.key];
+    next=buildTextForExactLimit(base,wordLimit,getEssayExpansionBlocks("Hands-On Robotics"),"this robotics project");
+  }else{
+    // Custom essay: use full backed-up text first so 1000 -> 150 -> 500 never loses user's words
+    const base=(customOriginText&&countWords(customOriginText)>=countWords(prev))?customOriginText:prev;
+    if(!base.trim()){analyzeSpeech();return;}
+    if(countWords(base)>wordLimit){
+      next=trimToExactWords(base,wordLimit);
+    }else if(allowCustomExpand&&countWords(base)<wordLimit){
+      next=buildTextForExactLimit(base,wordLimit,getEssayExpansionBlocks("Your Topic"),document.getElementById("snapTitle").value.trim()||"this topic");
+    }else{
+      next=base;
+    }
+  }
+  if(next!==prev){
+    if(prev.trim())pushUndo(prev);
+    b.value=next;lastAcceptedSpeechText=next;
+  }
+  analyzeSpeech();
+}
+
 function makeScriptById(id){
   const p=getProjectById(id);if(!p)return toast("Pick a project first!");
   const style=document.getElementById("scriptStyleSelect")?.value||"detail_what";
   const labels={detail_what:"2-Min What It Does",detail_wiring:"2-Min Wiring & Tech",pitch_1min:"1-Min Pitch",defense:"Judge Defense",hook:"30s Hook"};
   const b=document.getElementById("speechInput");if(b.value.trim())pushUndo(b.value);
-  b.value=buildProjectScript(p,style);lastAcceptedSpeechText=b.value;
+  activeSpeechSource={type:"project",id,style};
+  const base=buildProjectScript(p,style);
+  b.value=wordLimit>0?buildTextForExactLimit(base,wordLimit,getProjectExpansionBlocks(p),p.title):base;
+  lastAcceptedSpeechText=b.value;
   document.getElementById("snapTitle").value=`${p.title} (${labels[style]})`;
   closeModal("blueprintModal");switchTab("speech");populateScriptProjectSelect();document.getElementById("scriptProjectSelect").value=id;analyzeSpeech();
-  const wc=countWords(b.value),limNote=wordLimit>0?(wc>wordLimit?` (${wc}/${wordLimit} words — over by ${wc-wordLimit})`:` (${wc}/${wordLimit} words)`):"";
-  toast(`Created "${labels[style]}" script${limNote}`);
+  toast(wordLimit>0?`Generated exact ${countWords(b.value)}-word script!`:`Created "${labels[style]}" script`);
 }
 function makeScriptFromProject(){if(activeProjectId)makeScriptById(activeProjectId);}
 function makeScriptFromDropdown(){const id=document.getElementById("scriptProjectSelect").value;if(!id)return toast("Choose a project first!");makeScriptById(id);}
 
-/* ===================== ERROR SOLVER ===================== */
+function persistWordLimit(){safeSet(WL_KEY,{limit:wordLimit,lock:wordLimitLock});}
+function syncWordLimitControls(){
+  const sel=document.getElementById("wordLimitPreset"),inp=document.getElementById("wordLimitInput"),lk=document.getElementById("wordLimitLock");
+  if(!sel||!inp)return;
+  lk.checked=wordLimitLock;
+  if(wordLimit<=0){inp.value="";sel.value="";}
+  else{inp.value=String(wordLimit);sel.value=[...sel.options].some(o=>o.value===String(wordLimit))?String(wordLimit):"custom";}
+  document.querySelectorAll(".wl-chip").forEach(btn=>btn.classList.toggle("active",Number(btn.dataset.wl)===wordLimit));
+}
+function onWordLimitPresetChange(){
+  const val=document.getElementById("wordLimitPreset").value;
+  if(val==="custom"){document.getElementById("wordLimitInput").focus();return;}
+  wordLimit=val?Math.max(1,parseInt(val,10)||0):0;
+  persistWordLimit();syncWordLimitControls();applyWordLimitNow(true);
+  toast(wordLimit>0?`Auto-fitted to ${wordLimit} words`:"Word limit cleared");
+}
+function onWordLimitInputChange(){
+  const raw=(document.getElementById("wordLimitInput").value||"").trim(),n=parseInt(raw,10);
+  wordLimit=(!raw||isNaN(n)||n<=0)?0:Math.min(50000,n);
+  persistWordLimit();
+  const sel=document.getElementById("wordLimitPreset");
+  sel.value=wordLimit<=0?"":([...sel.options].some(o=>o.value===String(wordLimit))?String(wordLimit):"custom");
+  document.querySelectorAll(".wl-chip").forEach(btn=>btn.classList.toggle("active",Number(btn.dataset.wl)===wordLimit));
+  clearTimeout(wlDebounce);
+  wlDebounce=setTimeout(()=>{applyWordLimitNow(true);if(wordLimit>0)toast(`Auto-fitted to ${wordLimit} words`);},480);
+}
+function setQuickWordLimit(n){
+  clearTimeout(wlDebounce);wordLimit=n;persistWordLimit();syncWordLimitControls();applyWordLimitNow(true);
+  toast(`Auto-fitted to ${n} words`);
+}
+function clearWordLimit(){
+  clearTimeout(wlDebounce);wordLimit=0;persistWordLimit();syncWordLimitControls();applyWordLimitNow(false);
+  toast("Word limit cleared");
+}
+function toggleWordLimitLock(){wordLimitLock=document.getElementById("wordLimitLock").checked;persistWordLimit();analyzeSpeech();if(wordLimitLock&&wordLimit>0)toast(`Strict lock ON (${wordLimit} words)`);}
+function trimDraftToLimit(){
+  if(wordLimit<=0)return;
+  const b=document.getElementById("speechInput");if(countWords(b.value)<=wordLimit)return;
+  pushUndo(b.value);b.value=trimToExactWords(b.value,wordLimit);lastAcceptedSpeechText=b.value;analyzeSpeech();
+  toast(`Trimmed draft to ${wordLimit} words (Undo available)`);
+}
+function onSpeechInput(){
+  const b=document.getElementById("speechInput"),cur=b.value,wc=countWords(cur),prevWc=countWords(lastAcceptedSpeechText);
+  activeSpeechSource={type:"custom"};
+  if(wordLimitLock&&wordLimit>0&&wc>wordLimit){
+    if(prevWc<=wordLimit){b.value=trimToExactWords(cur,wordLimit);toast(`Word limit reached (${wordLimit} words)`);}
+    else if(wc>prevWc){b.value=lastAcceptedSpeechText;toast(`Over ${wordLimit}-word limit — delete words or click Trim`);}
+  }
+  customOriginText=b.value;lastAcceptedSpeechText=b.value;analyzeSpeech();
+}
+function updateWordLimitUI(wc){
+  const box=document.getElementById("wordLimitBox"),track=document.getElementById("wordLimitTrack"),fill=document.getElementById("wordLimitFill"),status=document.getElementById("wordLimitStatus"),pill=document.getElementById("wordLimitPill"),trimBtn=document.getElementById("trimLimitBtn"),fitBtn=document.getElementById("fitLimitBtn"),ta=document.getElementById("speechInput"),stBox=document.getElementById("stWordsBox"),stVal=document.getElementById("stWords"),stLbl=document.getElementById("stWordsLbl");
+  if(!box)return;
+  box.classList.remove("near","over","exact");ta.classList.remove("over");stBox.classList.remove("near","over","exact");
+  if(wordLimit<=0){track.style.display="none";trimBtn.style.display="none";fitBtn.style.display="none";status.textContent="No word limit set — pick a preset or type any number to auto-fit.";pill.textContent="UNLIMITED";pill.className="pill";stVal.textContent=wc;stLbl.textContent="Words";return;}
+  track.style.display="block";
+  const pct=Math.min(100,Math.round((wc/wordLimit)*100)),diff=wordLimit-wc;
+  fill.style.width=pct+"%";stVal.textContent=`${wc}/${wordLimit}`;stLbl.textContent="Words / Limit";
+  fitBtn.style.display=(diff!==0&&wc>0)?"inline-block":"none";
+  if(diff<0){const over=Math.abs(diff);box.classList.add("over");ta.classList.add("over");stBox.classList.add("over");fill.style.background="var(--red)";status.textContent=`Over limit by ${over} word${over===1?"":"s"} (${wc} / ${wordLimit}).`;pill.textContent=`+${over} OVER`;pill.className="pill red";trimBtn.style.display="inline-block";}
+  else if(diff===0){box.classList.add("exact");stBox.classList.add("exact");fill.style.background="var(--green)";status.textContent=`Exact match: ${wc} / ${wordLimit} words.`;pill.textContent="EXACT MATCH";pill.className="pill green";trimBtn.style.display="none";}
+  else if(pct>=90){box.classList.add("near");stBox.classList.add("near");fill.style.background="var(--amber)";status.textContent=`${diff} word${diff===1?"":"s"} left (${wc} / ${wordLimit}).`;pill.textContent=`${diff} LEFT`;pill.className="pill amber";trimBtn.style.display="none";}
+  else{fill.style.background="var(--cyan)";status.textContent=`${diff} word${diff===1?"":"s"} remaining (${pct}% of ${wordLimit}).`;pill.textContent=`${diff} LEFT`;pill.className="pill cyan";trimBtn.style.display="none";}
+}
+
+/* ===================== ERROR SOLVER & SPEECH ANALYZER ===================== */
 function quickSymptom(t){document.getElementById("errorInput").value=t;solveArduinoError();}
 function solveArduinoError(){
   const r=(document.getElementById("errorInput").value||"").toLowerCase(),out=document.getElementById("solverResult");if(!r){out.innerHTML="";return;}
@@ -1437,76 +1469,6 @@ function solveArduinoError(){
   out.innerHTML=`<div class="solver-out"><strong style="color:var(--green);">FIX: ${escHtml(t)}</strong><ol style="padding-left:18px;margin-top:4px;">${st.map(s=>`<li>${escHtml(s)}</li>`).join("")}</ol></div>`;
 }
 
-/* ===================== WORD COUNT LIMIT & SPEECH STUDIO ===================== */
-const savedWL=safeGet(WL_KEY,{limit:0,lock:false});
-let wordLimit=Number(savedWL.limit)||0,wordLimitLock=Boolean(savedWL.lock),lastAcceptedSpeechText="";
-const countWords=txt=>(txt&&txt.trim())?txt.trim().split(/\s+/).length:0;
-function trimToWords(txt,limit){
-  if(!limit||limit<=0)return txt;
-  const re=/\S+/g;let m,c=0;
-  while((m=re.exec(txt))!==null){c++;if(c===limit)return txt.slice(0,m.index+m[0].length);}
-  return txt;
-}
-function persistWordLimit(){safeSet(WL_KEY,{limit:wordLimit,lock:wordLimitLock});}
-function syncWordLimitControls(){
-  const sel=document.getElementById("wordLimitPreset"),inp=document.getElementById("wordLimitInput"),lk=document.getElementById("wordLimitLock");
-  if(!sel||!inp)return;
-  lk.checked=wordLimitLock;
-  if(wordLimit<=0){inp.value="";sel.value="";}
-  else{
-    inp.value=String(wordLimit);
-    sel.value=[...sel.options].some(o=>o.value===String(wordLimit))?String(wordLimit):"custom";
-  }
-  document.querySelectorAll(".wl-chip").forEach(btn=>btn.classList.toggle("active",Number(btn.dataset.wl)===wordLimit));
-}
-function onWordLimitPresetChange(){
-  const val=document.getElementById("wordLimitPreset").value;
-  if(val==="custom"){document.getElementById("wordLimitInput").focus();return;}
-  wordLimit=val?Math.max(1,parseInt(val,10)||0):0;
-  persistWordLimit();syncWordLimitControls();analyzeSpeech();
-  toast(wordLimit>0?`Word limit set to ${wordLimit} words`:"Word limit cleared");
-}
-function onWordLimitInputChange(){
-  const raw=(document.getElementById("wordLimitInput").value||"").trim(),n=parseInt(raw,10);
-  wordLimit=(!raw||isNaN(n)||n<=0)?0:Math.min(50000,n);
-  persistWordLimit();
-  const sel=document.getElementById("wordLimitPreset");
-  sel.value=wordLimit<=0?"":([...sel.options].some(o=>o.value===String(wordLimit))?String(wordLimit):"custom");
-  document.querySelectorAll(".wl-chip").forEach(btn=>btn.classList.toggle("active",Number(btn.dataset.wl)===wordLimit));
-  analyzeSpeech();
-}
-function setQuickWordLimit(n){wordLimit=n;persistWordLimit();syncWordLimitControls();analyzeSpeech();toast(`Word limit set to ${n} words`);}
-function clearWordLimit(){wordLimit=0;persistWordLimit();syncWordLimitControls();analyzeSpeech();toast("Word limit cleared");}
-function toggleWordLimitLock(){wordLimitLock=document.getElementById("wordLimitLock").checked;persistWordLimit();analyzeSpeech();if(wordLimitLock&&wordLimit>0)toast(`Strict lock ON (${wordLimit} words)`);}
-function trimDraftToLimit(){
-  if(wordLimit<=0)return;
-  const b=document.getElementById("speechInput");
-  if(countWords(b.value)<=wordLimit)return;
-  pushUndo(b.value);b.value=trimToWords(b.value,wordLimit);lastAcceptedSpeechText=b.value;analyzeSpeech();
-  toast(`Trimmed draft to ${wordLimit} words (Undo available)`);
-}
-function onSpeechInput(){
-  const b=document.getElementById("speechInput"),cur=b.value,wc=countWords(cur),prevWc=countWords(lastAcceptedSpeechText);
-  if(wordLimitLock&&wordLimit>0&&wc>wordLimit){
-    if(prevWc<=wordLimit){b.value=trimToWords(cur,wordLimit);toast(`Word limit reached (${wordLimit} words)`);}
-    else if(wc>prevWc){b.value=lastAcceptedSpeechText;toast(`Over ${wordLimit}-word limit — delete words or click Trim to Limit`);}
-  }
-  lastAcceptedSpeechText=b.value;analyzeSpeech();
-}
-function updateWordLimitUI(wc){
-  const box=document.getElementById("wordLimitBox"),track=document.getElementById("wordLimitTrack"),fill=document.getElementById("wordLimitFill"),status=document.getElementById("wordLimitStatus"),pill=document.getElementById("wordLimitPill"),trimBtn=document.getElementById("trimLimitBtn"),ta=document.getElementById("speechInput"),stBox=document.getElementById("stWordsBox"),stVal=document.getElementById("stWords"),stLbl=document.getElementById("stWordsLbl");
-  if(!box)return;
-  box.classList.remove("near","over");ta.classList.remove("over");stBox.classList.remove("near","over");
-  if(wordLimit<=0){track.style.display="none";trimBtn.style.display="none";status.textContent="No word limit set — pick a preset or type any number.";pill.textContent="UNLIMITED";pill.className="pill";stVal.textContent=wc;stLbl.textContent="Words";return;}
-  track.style.display="block";
-  const pct=Math.min(100,Math.round((wc/wordLimit)*100)),diff=wordLimit-wc;
-  fill.style.width=pct+"%";stVal.textContent=`${wc}/${wordLimit}`;stLbl.textContent="Words / Limit";
-  if(diff<0){const over=Math.abs(diff);box.classList.add("over");ta.classList.add("over");stBox.classList.add("over");fill.style.background="var(--red)";status.textContent=`Over limit by ${over} word${over===1?"":"s"} (${wc} / ${wordLimit}).`;pill.textContent=`+${over} OVER`;pill.className="pill red";trimBtn.style.display="inline-block";}
-  else if(diff===0){box.classList.add("near");stBox.classList.add("near");fill.style.background="var(--green)";status.textContent=`Exact match: ${wc} / ${wordLimit} words.`;pill.textContent="AT LIMIT";pill.className="pill green";trimBtn.style.display="none";}
-  else if(pct>=90){box.classList.add("near");stBox.classList.add("near");fill.style.background="var(--amber)";status.textContent=`Close to limit: ${diff} word${diff===1?"":"s"} left (${wc} / ${wordLimit}).`;pill.textContent=`${diff} LEFT`;pill.className="pill amber";trimBtn.style.display="none";}
-  else{fill.style.background="var(--cyan)";status.textContent=`${diff} word${diff===1?"":"s"} remaining (${pct}% of ${wordLimit}).`;pill.textContent=`${diff} LEFT`;pill.className="pill cyan";trimBtn.style.display="none";}
-}
-
 const F_MAP={"basically":"","literally":"","actually":"","honestly":"","kind of":"","sort of":"","you know":"","um":"","uh":"","in order to":"to","due to the fact that":"because"};
 const L_MAP={"utilize":"use","implement":"build","facilitate":"help","demonstrate":"show","approximately":"about","furthermore":"also","consequently":"so","methodology":"method"};
 const A_MAP={"delve into":"explore","delve":"explore","in today's fast-paced world":"today","ever-evolving landscape":"changing world","testament to":"proof of","tapestry":"mix","game-changer":"breakthrough","it is important to note that":"note that","in conclusion":"finally","leverage":"use","seamless":"smooth","pivotal":"key"};
@@ -1516,12 +1478,12 @@ let undoStk=[],xrayMode=false;
 const SAMPLES={messy:`In today's fast-paced world, it is important to note that robotics is basically a pivotal game-changer. Honestly, when students utilize microcontrollers, they can literally delve into a tapestry of methodology. In conclusion, robotics is a testament to hands-on learning.`,debate:`Honorable judges, schools should teach hands-on robotics in science classes. First, studies show students who build real models remember more math and physics. Second, building teaches how technology works. Opponents argue labs cost too much, however an Arduino or ESP32 is affordable compared to many textbooks. Therefore, we urge a vote for the affirmative.`};
 const pushUndo=t=>{if(!undoStk.length||undoStk[undoStk.length-1]!==t){undoStk.push(t);if(undoStk.length>25)undoStk.shift();}};
 const cleanSp=t=>t.replace(/[ \t]{2,}/g," ").replace(/ ([.,!?;:])/g,"$1").replace(/(^|[.!?]\s+)([a-z])/g,(m,a,b)=>a+b.toUpperCase()).trim();
-function undoDraft(){if(!undoStk.length)return toast("Nothing to undo.");const b=document.getElementById("speechInput");b.value=undoStk.pop();lastAcceptedSpeechText=b.value;analyzeSpeech();}
-function newBlankEssay(){const b=document.getElementById("speechInput");if(b.value.trim())pushUndo(b.value);b.value="";lastAcceptedSpeechText="";document.getElementById("snapTitle").value="";if(xrayMode)toggleXrayView();b.focus();analyzeSpeech();}
-function loadSample(k){const b=document.getElementById("speechInput");if(b.value.trim())pushUndo(b.value);b.value=SAMPLES[k];lastAcceptedSpeechText=b.value;document.getElementById("snapTitle").value=k==="debate"?"Robotics Debate":"Messy Sample";analyzeSpeech();}
-function fixCategory(c){const b=document.getElementById("speechInput");pushUndo(b.value);const m=c==="filler"?F_MAP:c==="long"?L_MAP:A_MAP,re=c==="filler"?RE_F:c==="long"?RE_L:RE_A;let n=0;b.value=cleanSp(b.value.replace(re,x=>{n++;return m[x.toLowerCase()]??x;}));lastAcceptedSpeechText=b.value;analyzeSpeech();toast(`Fixed ${n}`);}
-function autoPolishAll(){const b=document.getElementById("speechInput");pushUndo(b.value);let n=0;b.value=cleanSp(b.value.replace(RE_ALL,x=>{n++;return ALL_D[x.toLowerCase()]??x;}));lastAcceptedSpeechText=b.value;analyzeSpeech();toast(`Polished ${n}`);}
-function fixSingleTerm(t){const b=document.getElementById("speechInput");pushUndo(b.value);b.value=cleanSp(b.value.replace(new RegExp("\\b"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),ALL_D[t.toLowerCase()]??""));lastAcceptedSpeechText=b.value;analyzeSpeech();}
+function undoDraft(){if(!undoStk.length)return toast("Nothing to undo.");const b=document.getElementById("speechInput");b.value=undoStk.pop();customOriginText=b.value;lastAcceptedSpeechText=b.value;analyzeSpeech();}
+function newBlankEssay(){const b=document.getElementById("speechInput");if(b.value.trim())pushUndo(b.value);activeSpeechSource={type:"custom"};customOriginText="";b.value="";lastAcceptedSpeechText="";document.getElementById("snapTitle").value="";document.getElementById("scriptProjectSelect").value="";if(xrayMode)toggleXrayView();b.focus();analyzeSpeech();}
+function loadSample(k){const b=document.getElementById("speechInput");if(b.value.trim())pushUndo(b.value);activeSpeechSource={type:"sample",key:k};b.value=wordLimit>0?buildTextForExactLimit(SAMPLES[k],wordLimit,getEssayExpansionBlocks("Hands-On Robotics"),"this robotics essay"):SAMPLES[k];lastAcceptedSpeechText=b.value;document.getElementById("snapTitle").value=k==="debate"?"Robotics Debate":"Messy Sample";document.getElementById("scriptProjectSelect").value="";analyzeSpeech();}
+function fixCategory(c){const b=document.getElementById("speechInput");pushUndo(b.value);const m=c==="filler"?F_MAP:c==="long"?L_MAP:A_MAP,re=c==="filler"?RE_F:c==="long"?RE_L:RE_A;let n=0;b.value=cleanSp(b.value.replace(re,x=>{n++;return m[x.toLowerCase()]??x;}));customOriginText=b.value;lastAcceptedSpeechText=b.value;analyzeSpeech();toast(`Fixed ${n}`);}
+function autoPolishAll(){const b=document.getElementById("speechInput");pushUndo(b.value);let n=0;b.value=cleanSp(b.value.replace(RE_ALL,x=>{n++;return ALL_D[x.toLowerCase()]??x;}));customOriginText=b.value;lastAcceptedSpeechText=b.value;analyzeSpeech();toast(`Polished ${n}`);}
+function fixSingleTerm(t){const b=document.getElementById("speechInput");pushUndo(b.value);b.value=cleanSp(b.value.replace(new RegExp("\\b"+t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","gi"),ALL_D[t.toLowerCase()]??""));customOriginText=b.value;lastAcceptedSpeechText=b.value;analyzeSpeech();}
 function toggleXrayView(){xrayMode=!xrayMode;document.getElementById("speechInput").style.display=xrayMode?"none":"block";document.getElementById("xrayView").style.display=xrayMode?"block":"none";document.getElementById("xrayLegend").style.display=xrayMode?"block":"none";document.getElementById("xrayToggleBtn").textContent=xrayMode?"Editor":"🔍 X-Ray: OFF";if(xrayMode)renderXray(document.getElementById("speechInput").value);}
 function renderXray(txt){const el=document.getElementById("xrayView");el.innerHTML=txt.trim()?escHtml(txt).replace(RE_ALL,m=>{const k=m.toLowerCase(),c=A_MAP[k]!==undefined?"hl-ai":F_MAP[k]!==undefined?"hl-filler":"hl-long";return `<span class="hl ${c}" onclick="fixSingleTerm('${m.replace(/'/g,"\\'")}')">${m}</span>`;}):`<span style="color:var(--muted);">Write something first.</span>`;}
 function analyzeSpeech(){
@@ -1561,7 +1523,7 @@ function analyzeSpeech(){
 
 const getHistory=()=>safeGet(LOG_KEY,[]);
 function saveSnapshot(){const txt=document.getElementById("speechInput").value.trim();if(!txt)return toast("Write something first.");analyzeSpeech();const s=window._lastScores,title=document.getElementById("snapTitle").value.trim()||"Untitled",date=document.getElementById("snapDate").value||new Date().toISOString().slice(0,10);const log=getHistory();log.push({id:Date.now(),date,title,debate:s.debateTotal,clarity:s.clarity,grade:s.grade,text:txt});log.sort((a,b)=>a.date.localeCompare(b.date));safeSet(LOG_KEY,log);renderHistory();toast(`Saved "${title}"`);}
-function loadSnapshot(id){const i=getHistory().find(x=>x.id===id);if(!i)return;const b=document.getElementById("speechInput");b.value=i.text;lastAcceptedSpeechText=i.text;document.getElementById("snapTitle").value=i.title;document.getElementById("snapDate").value=i.date;analyzeSpeech();}
+function loadSnapshot(id){const i=getHistory().find(x=>x.id===id);if(!i)return;const b=document.getElementById("speechInput");activeSpeechSource={type:"custom"};customOriginText=i.text;b.value=i.text;lastAcceptedSpeechText=i.text;document.getElementById("snapTitle").value=i.title;document.getElementById("snapDate").value=i.date;analyzeSpeech();}
 function deleteSnapshot(id){safeSet(LOG_KEY,getHistory().filter(x=>x.id!==id));renderHistory();}
 function clearHistory(){safeSet(LOG_KEY,[]);renderHistory();}
 function renderHistory(){
@@ -1591,8 +1553,10 @@ document.addEventListener("keydown",e=>{
 document.addEventListener("DOMContentLoaded",()=>{
   const today=new Date().toISOString().slice(0,10);
   document.getElementById("snapDate").value=today;document.getElementById("roboModelDate").value=today;
-  const b=document.getElementById("speechInput");b.value=SAMPLES.messy;lastAcceptedSpeechText=b.value;
+  const b=document.getElementById("speechInput");
   syncWordLimitControls();
+  b.value=wordLimit>0?buildTextForExactLimit(SAMPLES.messy,wordLimit,getEssayExpansionBlocks("Hands-On Robotics"),"this robotics essay"):SAMPLES.messy;
+  lastAcceptedSpeechText=b.value;
   const savedIdea=safeGet(OWN_IDEA_KEY,"");
   if(savedIdea){document.getElementById("ownIdeaInput").value=savedIdea;renderOwnIdeaResult(savedIdea);}
   renderTopicQuickChips();renderRobotics();renderRoboticsModels();populateScriptProjectSelect();analyzeSpeech();renderHistory();
